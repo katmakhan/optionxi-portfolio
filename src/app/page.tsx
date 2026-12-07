@@ -111,18 +111,18 @@ const SOCIALS: [string, string, LucideIcon][] = [
 
 /* ---------- shared ui ---------- */
 const wrap = "mx-auto w-full max-w-6xl px-5 sm:px-8";
-const card = "rounded-2xl border border-[var(--line)] bg-[var(--card)]";
+const card = "rounded-2xl border border-(--line) bg-(--card)";
 const btn = "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold transition-colors";
-const solid = `${btn} bg-[var(--accent)] text-[var(--on-accent)] hover:brightness-110`;
-const ghost = `${btn} border border-[var(--line)] bg-[var(--card)] hover:border-[var(--ink)]`;
-const iconBtn = "inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--card)] transition-colors hover:border-[var(--ink)]";
-const mute = "text-[var(--mute)]";
+const solid = `${btn} bg-(--accent) text-(--on-accent) hover:brightness-110`;
+const ghost = `${btn} border border-(--line) bg-(--card) hover:border-(--ink)`;
+const iconBtn = "inline-flex h-11 w-11 items-center justify-center rounded-full border border-(--line) bg-(--card) transition-colors hover:border-(--ink)";
+const mute = "text-(--mute)";
 const chip = (on: boolean) =>
-  `min-h-10 rounded-full px-4 text-sm font-semibold transition-colors ${on ? "bg-[var(--ink)] text-[var(--bg)]" : `${mute} hover:text-[var(--ink)]`}`;
-const field = "min-h-11 w-full rounded-lg border border-[var(--line)] bg-[var(--card)] px-3 py-2.5 text-sm";
+  `min-h-10 rounded-full px-4 text-sm font-semibold transition-colors ${on ? "bg-(--ink) text-(--bg)" : `${mute} hover:text-(--ink)`}`;
+const field = "min-h-11 w-full rounded-lg border border-(--line) bg-(--card) px-3 py-2.5 text-sm";
 
 function Section({ id, title, sub, tone = "bg", children }: { id: string; title: string; sub: string; tone?: "bg" | "soft" | "dark"; children: ReactNode }) {
-  const bg = tone === "dark" ? "band" : tone === "soft" ? "bg-[var(--soft)]" : "";
+  const bg = tone === "dark" ? "band" : tone === "soft" ? "bg-(--soft)" : "";
   return (
     <section id={id} className={`scroll-mt-16 py-16 sm:py-24 ${bg}`}>
       <div className={wrap}>
@@ -135,7 +135,7 @@ function Section({ id, title, sub, tone = "bg", children }: { id: string; title:
 }
 
 function Shot({ src, alt, className = "" }: { src: string; alt: string; className?: string }) {
-  return <img src={src} alt={alt} loading="lazy" className={`w-full bg-[var(--soft)] object-cover object-top ${className}`} />;
+  return <img src={src} alt={alt} loading="lazy" className={`w-full bg-(--soft) object-cover object-top ${className}`} />;
 }
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
@@ -155,10 +155,10 @@ function PlanCard({ p, onPick }: { p: Plan; onPick: (v: string) => void }) {
       <p className={`mt-1 text-sm ${mute}`}>{p.note}</p>
       <ul className="my-5 space-y-2.5 text-sm">
         {p.points.map((x) => (
-          <li key={x} className="flex gap-2.5"><Check size={16} className="mt-0.5 shrink-0 text-[var(--accent)]" />{x}</li>
+          <li key={x} className="flex gap-2.5"><Check size={16} className="mt-0.5 shrink-0 text-(--accent)" />{x}</li>
         ))}
       </ul>
-      {p.watch && <p className={`mb-5 rounded-lg bg-[var(--soft)] p-3 text-sm ${mute}`}><b className="text-[var(--ink)]">Keep in mind:</b> {p.watch}</p>}
+      {p.watch && <p className={`mb-5 rounded-lg bg-(--soft) p-3 text-sm ${mute}`}><b className="text-(--ink)">Keep in mind:</b> {p.watch}</p>}
       <button onClick={() => onPick(`${p.name} (${p.price})`)} className={`${ghost} mt-auto`}>Get a quote</button>
     </div>
   );
@@ -171,14 +171,14 @@ function WebsiteBuilder({ onPick }: { onPick: (v: string) => void }) {
   return (
     <div className="grid gap-5 lg:grid-cols-3">
       <div className={`${card} lg:col-span-2`}>
-        <p className={`border-b border-[var(--line)] px-5 py-4 text-sm ${mute}`}>Tick what you want included. The total updates as you go.</p>
-        <div className="divide-y divide-[var(--line)] px-5">
+        <p className={`border-b border-(--line) px-5 py-4 text-sm ${mute}`}>Tick what you want included. The total updates as you go.</p>
+        <div className="divide-y divide-(--line) px-5">
           {WP.map(([label, price, locked], i) => (
             <label key={label} className={`flex items-center gap-3 py-4 text-sm ${locked ? "" : "cursor-pointer"}`}>
-              <input type="checkbox" checked={on.includes(i)} disabled={locked} className="h-4 w-4 shrink-0 accent-[var(--accent)]"
+              <input type="checkbox" checked={on.includes(i)} disabled={locked} className="h-4 w-4 shrink-0 accent-(--accent)"
                 onChange={() => setOn((v) => (v.includes(i) ? v.filter((x) => x !== i) : [...v, i]))} />
               <span className="flex-1 font-medium">{label}</span>
-              {locked && <span className={`hidden rounded-md bg-[var(--soft)] px-2 py-0.5 text-xs sm:inline ${mute}`}>Included</span>}
+              {locked && <span className={`hidden rounded-md bg-(--soft) px-2 py-0.5 text-xs sm:inline ${mute}`}>Included</span>}
               <span className="tabular-nums">{inr(price)}</span>
             </label>
           ))}
@@ -218,7 +218,7 @@ function StoreCalculator() {
           <b className="tabular-nums">{inr(sales)}</b>
         </span>
         <input type="range" min={10000} max={1000000} step={10000} value={sales}
-          onChange={(e) => setSales(+e.target.value)} className="mt-3 w-full accent-[var(--accent)]" />
+          onChange={(e) => setSales(+e.target.value)} className="mt-3 w-full accent-(--accent)" />
       </label>
       <div className="mt-6 space-y-4">
         {rows.map(([label, cost]) => (
@@ -226,12 +226,12 @@ function StoreCalculator() {
             <div className="mb-1.5 flex items-center justify-between gap-3">
               <span className="flex items-center gap-2">
                 {label}
-                {cost === min && <span className="rounded-md bg-[var(--accent)] px-1.5 py-0.5 text-xs font-semibold text-[var(--on-accent)]">Lowest</span>}
+                {cost === min && <span className="rounded-md bg-(--accent) px-1.5 py-0.5 text-xs font-semibold text-(--on-accent)">Lowest</span>}
               </span>
               <b className="tabular-nums">{inr(cost)}</b>
             </div>
-            <div className="h-2 rounded-full bg-[var(--soft)]">
-              <div className={`h-2 rounded-full transition-all ${cost === min ? "bg-[var(--accent)]" : "bg-[var(--mute)]"}`} style={{ width: `${(cost / max) * 100}%` }} />
+            <div className="h-2 rounded-full bg-(--soft)">
+              <div className={`h-2 rounded-full transition-all ${cost === min ? "bg-(--accent)" : "bg-(--mute)"}`} style={{ width: `${(cost / max) * 100}%` }} />
             </div>
           </div>
         ))}
@@ -249,14 +249,14 @@ function StoreCalculator() {
 function Footer({ onPlan }: { onPlan: (tab: string) => void }) {
   const dkBtn = `${btn} bg-white text-[#0d1526] hover:bg-white/90`;
   const dkGhost = `${btn} border border-white/25 hover:border-white/70`;
-  const link = "inline-flex min-h-9 items-center text-sm text-[var(--foot-mute)] transition-colors hover:text-white";
+  const link = "inline-flex min-h-9 items-center text-sm text-(--foot-mute) transition-colors hover:text-white";
   return (
-    <footer className="bg-[var(--foot)] text-[var(--foot-ink)]">
+    <footer className="bg-(--foot) text-(--foot-ink)">
       <div className={`${wrap} pt-16 sm:pt-20`}>
         <div className="flex flex-col gap-8 border-b border-white/10 pb-14 md:flex-row md:items-end md:justify-between">
           <div>
             <h2 className="display max-w-xl text-3xl font-semibold tracking-tight sm:text-5xl">Have a project in mind? Let’s talk.</h2>
-            <p className="mt-4 max-w-md text-[var(--foot-mute)]">Send a message with what you need. You get a clear quote before any work starts.</p>
+            <p className="mt-4 max-w-md text-(--foot-mute)">Send a message with what you need. You get a clear quote before any work starts.</p>
           </div>
           <div className="flex flex-wrap gap-3">
             <a href={wa(HELLO)} target="_blank" rel="noopener noreferrer" className={dkBtn}><MessageCircle size={17} />Chat on WhatsApp</a>
@@ -268,9 +268,9 @@ function Footer({ onPlan }: { onPlan: (tab: string) => void }) {
           <div className="md:col-span-5">
             <div className="flex items-center gap-3">
               <img src="/assets/jibin.jpeg" alt="Jibin Victor John" className="h-12 w-12 rounded-full object-cover" />
-              <p><b className="display block text-lg">Jibin Victor John</b><span className="text-sm text-[var(--foot-mute)]">Full-stack developer</span></p>
+              <p><b className="display block text-lg">Jibin Victor John</b><span className="text-sm text-(--foot-mute)">Full-stack developer</span></p>
             </div>
-            <p className="mt-5 max-w-sm text-sm leading-relaxed text-[var(--foot-mute)]">
+            <p className="mt-5 max-w-sm text-sm leading-relaxed text-(--foot-mute)">
               Websites, online stores, mobile apps and ERP for businesses, hospitals, colleges and community groups.
             </p>
             <div className="mt-6 flex gap-2">
@@ -311,9 +311,9 @@ function Footer({ onPlan }: { onPlan: (tab: string) => void }) {
           </div>
         </div>
 
-        <div className="flex flex-col gap-4 border-t border-white/10 py-6 pb-24 text-sm text-[var(--foot-mute)] sm:flex-row sm:items-center sm:justify-between sm:pb-6">
+        <div className="flex flex-col gap-4 border-t border-white/10 py-6 pb-24 text-sm text-(--foot-mute) sm:flex-row sm:items-center sm:justify-between sm:pb-6">
           <p>© {new Date().getFullYear()} Jibin Victor John. All rights reserved.</p>
-          <a href="#top" className="inline-flex min-h-11 items-center gap-2 self-start font-medium text-[var(--foot-ink)] hover:text-white sm:self-auto">
+          <a href="#top" className="inline-flex min-h-11 items-center gap-2 self-start font-medium text-(--foot-ink) hover:text-white sm:self-auto">
             Back to top <ArrowUp size={16} />
           </a>
         </div>
@@ -380,7 +380,7 @@ export default function Portfolio() {
   ];
 
   return (
-    <div className={`${bodyFont.className} ${displayFont.variable} min-h-screen bg-[var(--bg)] text-[var(--ink)] antialiased`}>
+    <div className={`${bodyFont.className} ${displayFont.variable} min-h-screen bg-(--bg) text-(--ink) antialiased`}>
       <style>{`
         :root{--bg:#f7f8fb;--soft:#eceff5;--card:#fff;--ink:#0d1526;--mute:#556178;--line:#dde2ec;--accent:#2447e6;--on-accent:#fff;--foot:#0d1526;--foot-ink:#e9eef8;--foot-mute:#9aa7bf;color-scheme:light}
         .dark{--bg:#0a0f19;--soft:#0f1624;--card:#131c2d;--ink:#edf1f8;--mute:#97a4b9;--line:#25314a;--accent:#6c8fff;--on-accent:#0a0f19;--foot:#060a12;--foot-ink:#e9eef8;--foot-mute:#8a97ae;color-scheme:dark}
@@ -396,17 +396,17 @@ export default function Portfolio() {
         @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.rise{animation:none}}
       `}</style>
 
-      <header className="glass sticky top-0 z-40 border-b border-[var(--line)]">
+      <header className="glass sticky top-0 z-40 border-b border-(--line)">
         <div className={`${wrap} flex h-16 items-center justify-between gap-3`}>
           <a href="#top" className="flex items-center gap-2.5">
-            <span className="display grid h-8 w-8 place-items-center rounded-lg bg-[var(--ink)] text-sm font-bold text-[var(--bg)]">O</span>
+            <span className="display grid h-8 w-8 place-items-center rounded-lg bg-(--ink) text-sm font-bold text-(--bg)">O</span>
             <span className="display text-lg font-semibold tracking-tight">Dev OptionXi</span>
           </a>
 
           <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
             {NAV.map(([id, label]) => (
               <a key={id} href={`#${id}`} aria-current={active === id ? "true" : undefined}
-                className={`rounded-full px-3.5 py-2 text-sm font-medium transition-colors hover:text-[var(--ink)] ${active === id ? "bg-[var(--soft)] text-[var(--ink)]" : mute}`}>
+                className={`rounded-full px-3.5 py-2 text-sm font-medium transition-colors hover:text-(--ink) ${active === id ? "bg-(--soft) text-(--ink)" : mute}`}>
                 {label}
               </a>
             ))}
@@ -420,11 +420,11 @@ export default function Portfolio() {
         </div>
 
         {menu && (
-          <div className="absolute inset-x-0 top-16 border-b border-[var(--line)] bg-[var(--bg)] p-4 shadow-xl md:hidden">
+          <div className="absolute inset-x-0 top-16 border-b border-(--line) bg-(--bg) p-4 shadow-xl md:hidden">
             <nav aria-label="Mobile" className="flex flex-col">
               {NAV.map(([id, label]) => (
                 <a key={id} href={`#${id}`} onClick={() => setMenu(false)}
-                  className={`flex min-h-12 items-center justify-between rounded-lg px-3 text-base font-medium ${active === id ? "bg-[var(--soft)]" : ""}`}>
+                  className={`flex min-h-12 items-center justify-between rounded-lg px-3 text-base font-medium ${active === id ? "bg-(--soft)" : ""}`}>
                   {label}<ChevronRight size={18} className={mute} />
                 </a>
               ))}
@@ -438,7 +438,7 @@ export default function Portfolio() {
         {/* hero */}
         <section className={`${wrap} grid items-center gap-14 pb-16 pt-12 sm:pt-16 lg:grid-cols-[1.05fr_1fr] lg:pb-32 lg:pt-24`}>
           <div className="rise">
-            <p className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-[var(--line)] bg-[var(--card)] py-1.5 pl-1.5 pr-4 text-sm">
+            <p className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-(--line) bg-(--card) py-1.5 pl-1.5 pr-4 text-sm">
               <img src="/assets/jibin.jpeg" alt="" className="h-7 w-7 rounded-full object-cover" />
               Jibin Victor John, full-stack developer
             </p>
@@ -455,12 +455,12 @@ export default function Portfolio() {
 
           <div className="rise rise-2 relative">
             <a href="https://app.optionxi.com" target="_blank" rel="noopener noreferrer"
-              className={`${card} block overflow-hidden shadow-2xl shadow-black/10 transition-colors hover:border-[var(--accent)]`}>
-              <div className="flex items-center gap-3 border-b border-[var(--line)] px-4 py-3">
+              className={`${card} block overflow-hidden shadow-2xl shadow-black/10 transition-colors hover:border-(--accent)`}>
+              <div className="flex items-center gap-3 border-b border-(--line) px-4 py-3">
                 <span className="flex gap-1.5" aria-hidden="true">
-                  <i className="h-2.5 w-2.5 rounded-full bg-[var(--line)]" /><i className="h-2.5 w-2.5 rounded-full bg-[var(--line)]" /><i className="h-2.5 w-2.5 rounded-full bg-[var(--line)]" />
+                  <i className="h-2.5 w-2.5 rounded-full bg-(--line)" /><i className="h-2.5 w-2.5 rounded-full bg-(--line)" /><i className="h-2.5 w-2.5 rounded-full bg-(--line)" />
                 </span>
-                <span className={`rounded-md bg-[var(--soft)] px-3 py-0.5 text-xs ${mute}`}>app.optionxi.com</span>
+                <span className={`rounded-md bg-(--soft) px-3 py-0.5 text-xs ${mute}`}>app.optionxi.com</span>
               </div>
               <Shot src="/assets/web-app/webapp-optionxi-ss1.png" alt="OptionXi analytics dashboard" className="aspect-video" />
               <div className="flex items-center justify-between p-4 text-sm">
@@ -474,7 +474,7 @@ export default function Portfolio() {
               <ul>
                 {RATES.map(([label, t, price]) => (
                   <li key={label}>
-                    <button onClick={() => openPlan(t)} className="group flex min-h-12 w-full items-center justify-between gap-3 rounded-xl px-3 text-left text-sm transition-colors hover:bg-[var(--soft)]">
+                    <button onClick={() => openPlan(t)} className="group flex min-h-12 w-full items-center justify-between gap-3 rounded-xl px-3 text-left text-sm transition-colors hover:bg-(--soft)">
                       <span className="font-medium">{label}</span>
                       <span className="flex items-center gap-1.5 tabular-nums">{price}<ChevronRight size={15} className={`${mute} transition-transform group-hover:translate-x-0.5`} /></span>
                     </button>
@@ -486,23 +486,23 @@ export default function Portfolio() {
         </section>
 
         {/* work */}
-        <Section id="work" soft title="Work that’s live today" sub="Open any project and try it yourself.">
-          <div className="mb-8 inline-flex gap-1 rounded-full border border-[var(--line)] bg-[var(--card)] p-1">
+        <Section id="work" tone="soft" title="Work that’s live today" sub="Open any project and try it yourself.">
+          <div className="mb-8 inline-flex gap-1 rounded-full border border-(--line) bg-(--card) p-1">
             <button className={chip(work === "apps")} aria-pressed={work === "apps"} onClick={() => setWork("apps")}>Mobile apps</button>
             <button className={chip(work === "sites")} aria-pressed={work === "sites"} onClick={() => setWork("sites")}>Websites</button>
           </div>
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {(work === "apps" ? APPS : SITES).map((p) => (
               <a key={p.name} href={p.url} target="_blank" rel="noopener noreferrer"
-                className={`${card} group flex flex-col overflow-hidden transition-colors hover:border-[var(--accent)]`}>
+                className={`${card} group flex flex-col overflow-hidden transition-colors hover:border-(--accent)`}>
                 <Shot src={p.image} alt={`${p.name} screenshot`} className="aspect-[4/3]" />
                 <div className="flex flex-1 flex-col gap-1 p-4">
                   <div className="flex items-start justify-between gap-2">
                     <h3 className="font-semibold">{p.name}</h3>
-                    <ArrowUpRight size={17} className={`${mute} shrink-0 transition-colors group-hover:text-[var(--accent)]`} />
+                    <ArrowUpRight size={17} className={`${mute} shrink-0 transition-colors group-hover:text-(--accent)`} />
                   </div>
                   <p className={`text-sm ${mute}`}>{p.cat}</p>
-                  <p className="mt-2 break-all text-xs font-medium text-[var(--accent)]">{p.badge}</p>
+                  <p className="mt-2 break-all text-xs font-medium text-(--accent)">{p.badge}</p>
                 </div>
               </a>
             ))}
@@ -511,7 +511,7 @@ export default function Portfolio() {
 
         {/* stack */}
         <Section id="stack" title="Tools I work with" sub="One developer from the screen to the server.">
-          <div className="divide-y divide-[var(--line)] border-y border-[var(--line)]">
+          <div className="divide-y divide-(--line) border-y border-(--line)">
             {STACK.map(([group, items]) => (
               <div key={group} className="grid gap-4 py-6 md:grid-cols-4">
                 <h3 className="font-semibold">{group}</h3>
@@ -531,7 +531,7 @@ export default function Portfolio() {
         </Section>
 
         {/* pricing */}
-        <Section id="pricing" soft title="Pricing" sub="Choose what you need. Your selection carries into the enquiry below.">
+        <Section id="pricing" tone="soft" title="Pricing" sub="Choose what you need. Your selection carries into the enquiry below.">
           <div className="-mx-5 mb-8 overflow-x-auto px-5 sm:mx-0 sm:px-0">
             <div className={`${card} inline-flex gap-1 rounded-full p-1`} role="tablist" aria-label="Service type">
               {TABS.map((t) => (
@@ -553,7 +553,7 @@ export default function Portfolio() {
         <Section id="process" title="How a project runs" sub="Four steps, no surprises.">
           <ol className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
             {STEPS.map(([title, text], i) => (
-              <li key={title} className="border-t-2 border-[var(--ink)] pt-5">
+              <li key={title} className="border-t-2 border-(--ink) pt-5">
                 <span className={`text-sm font-semibold tabular-nums ${mute}`}>Step {i + 1}</span>
                 <h3 className="display mt-2 text-xl font-semibold tracking-tight">{title}</h3>
                 <p className={`mt-2 text-sm leading-relaxed ${mute}`}>{text}</p>
@@ -563,12 +563,12 @@ export default function Portfolio() {
         </Section>
 
         {/* clients */}
-        <Section id="clients" soft title="Clients" sub="Businesses, hospitals, colleges and community organisations.">
+        <Section id="clients" tone="soft" title="Clients" sub="Businesses, hospitals, colleges and community organisations.">
           <ul className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
             {CLIENTS.map(([name, domain]) => (
               <li key={domain}>
                 <a href={`https://${domain}`} target="_blank" rel="noopener noreferrer"
-                  className={`${card} flex h-full min-h-14 items-center gap-3 rounded-xl p-3 text-sm font-medium transition-colors hover:border-[var(--accent)]`}>
+                  className={`${card} flex h-full min-h-14 items-center gap-3 rounded-xl p-3 text-sm font-medium transition-colors hover:border-(--accent)`}>
                   <img src={`https://www.google.com/s2/favicons?domain=${domain}&sz=64`} alt="" loading="lazy" className="h-6 w-6 shrink-0 rounded" />
                   {name}
                 </a>
@@ -591,8 +591,8 @@ export default function Portfolio() {
                 <fieldset className="space-y-2">
                   <legend className="mb-1.5 text-sm font-medium">WhatsApp setup</legend>
                   {WA_SETUPS.map((w, i) => (
-                    <label key={w.name} className={`${card} flex cursor-pointer gap-3 p-4 text-sm ${setup === i ? "border-[var(--accent)]" : ""}`}>
-                      <input type="radio" name="wa" checked={setup === i} onChange={() => setSetup(i)} className="mt-1 accent-[var(--accent)]" />
+                    <label key={w.name} className={`${card} flex cursor-pointer gap-3 p-4 text-sm ${setup === i ? "border-(--accent)" : ""}`}>
+                      <input type="radio" name="wa" checked={setup === i} onChange={() => setSetup(i)} className="mt-1 accent-(--accent)" />
                       <span><b>{w.name}, {w.price}</b><span className={`block ${mute}`}>{w.text}</span></span>
                     </label>
                   ))}
@@ -614,7 +614,7 @@ export default function Portfolio() {
 
             <div className={`${card} flex flex-col p-6`}>
               <p className="font-semibold">Message preview</p>
-              <p className="my-4 flex-1 whitespace-pre-wrap break-words rounded-xl bg-[var(--soft)] p-4 text-sm leading-relaxed">{message}</p>
+              <p className="my-4 flex-1 whitespace-pre-wrap break-words rounded-xl bg-(--soft) p-4 text-sm leading-relaxed">{message}</p>
               <a href={wa(message)} target="_blank" rel="noopener noreferrer" className={solid}><MessageCircle size={17} />Send on WhatsApp</a>
               <a href={`mailto:${EMAIL}?subject=Project%20enquiry&body=${encodeURIComponent(message)}`} className={`${ghost} mt-3`}><Mail size={17} />Send by email</a>
             </div>
