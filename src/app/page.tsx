@@ -1,33 +1,38 @@
 "use client";
 
-import React, { useState, useEffect, useRef, ReactNode } from 'react';
-import { 
-  Moon, Sun, ExternalLink, Smartphone, Globe, Server, Mail, CreditCard, 
-  Layout, Plus, Database, School, Factory, MessageCircle, Code, Layers,
-  Github, Linkedin, Twitter, Download, Users, TrendingUp, Zap, PenTool,
-  CheckCircle2, Circle, Wrench, FileText, Award, Star,
-  Instagram
-} from 'lucide-react';
+import React, { useState, useEffect, ReactNode } from "react";
+import {
+  Moon, Sun, ExternalLink, Smartphone, Globe, Server, Mail, CreditCard,
+  Layout, School, Factory, MessageCircle, Code, Layers, Github, Linkedin,
+  Twitter, Instagram, Download, Zap, PenTool, CheckCircle2, Circle, Wrench,
+  FileText, ArrowUpRight, ArrowRight, Check, Search, Users, Sparkles,
+} from "lucide-react";
 
-// --- Interfaces ---
-interface ProjectBase {
+/* ------------------------------------------------------------------ */
+/*  Types                                                              */
+/* ------------------------------------------------------------------ */
+
+type ProjectKind = "wordpress" | "mobile";
+
+interface Project {
   name: string;
   image: string;
   weblink: string;
   category: string;
   tech: string;
+  kind: ProjectKind;
+  domain?: string;
+  installs?: string;
 }
 
-interface WebProject extends ProjectBase {
+interface FeaturedWebApp {
+  name: string;
   domain: string;
-}
-
-interface AppProject extends ProjectBase {
-  installs: string;
-}
-
-interface WebAppProject extends WebProject {
-  screenshots?: string[];
+  image: string;
+  weblink: string;
+  category: string;
+  tech: string;
+  screenshots: string[];
 }
 
 interface ERPProject {
@@ -35,9 +40,7 @@ interface ERPProject {
   icon: ReactNode;
   description: string;
   features: string[];
-  priceStart: string;
-  pricePremium: string;
-  color: 'blue' | 'orange';
+  price: string;
 }
 
 interface PricingOption {
@@ -47,7 +50,6 @@ interface PricingOption {
   detail: string;
   price: number;
   required?: boolean;
-  badge?: string;
 }
 
 interface ClientSite {
@@ -55,175 +57,62 @@ interface ClientSite {
   url: string;
 }
 
-// --- Portfolio Data ---
+/* ------------------------------------------------------------------ */
+/*  Data                                                               */
+/* ------------------------------------------------------------------ */
 
-const WORDPRESS_PROJECTS: WebProject[] = [
-  {
-    name: "Circle Elevators",
-    domain: "circleelavators.com",
-    image: "/assets/website/circle-elevators.png",
-    weblink: "https://circleelevators.com/",
-    category: "Corporate Website",
-    tech: "WordPress + Elementor"
-  },
-  {
-    name: "Paalana",
-    domain: "paalana.in",
-    image: "/assets/website/paalana.png",
-    weblink: "https://paalana.in/",
-    category: "Hospital Website",
-    tech: "WordPress + Elementor"
-  },
-  {
-    name: "Tanva Ayurveda",
-    domain: "tanvaayurveda.com",
-    image: "/assets/website/tanva-ayurveda.png",
-    weblink: "https://tanvaayurveda.com/",
-    category: "Ayurvedic Website",
-    tech: "WordPress + Elementor"
-  },
-  {
-    name: "Byts Interior",
-    domain: "bytsinterior.com",
-    image: "/assets/website/byts-interiors.png",
-    weblink: "https://bytsinterior.com/",
-    category: "Interior Design Website",
-    tech: "WordPress + Elementor"
-  },
-  {
-    name: "Jimoffset Printers",
-    domain: "jimoffsetprinters.in",
-    image: "/assets/website/jimoffset.png",
-    weblink: "https://jimoffsetprinters.in/",
-    category: "Printing Press Website",
-    tech: "WordPress + Elementor"
-  },
-  {
-    name: "Deluxe Bifolds",
-    domain: "deluxebifolds.co.uk",
-    image: "/assets/website/deluxe-bifolds.png",
-    weblink: "https://deluxebifolds.co.uk/",
-    category: "Bi Folds Website",
-    tech: "WordPress + Elementor"
-  },
-  {
-    name: "Skepskew",
-    domain: "skepskew.com",
-    image: "/assets/website/skepskew.png",
-    weblink: "https://skepskew.com/",
-    category: "Digital Marketing Website",
-    tech: "WordPress + Elementor"
-  },
-  {
-    name: "Campfinder",
-    domain: "campfinder.in",
-    image: "/assets/website/campfinder.png",
-    weblink: "https://campfinder.in/",
-    category: "Travel Website",
-    tech: "WordPress + Elementor"
-  }
+const WHATSAPP_NUMBER = "919496672190";
+
+const PROJECTS: Project[] = [
+  // WordPress
+  { kind: "wordpress", name: "Circle Elevators", domain: "circleelavators.com", image: "/assets/website/circle-elevators.png", weblink: "https://circleelevators.com/", category: "Corporate Website", tech: "WordPress + Elementor" },
+  { kind: "wordpress", name: "Paalana", domain: "paalana.in", image: "/assets/website/paalana.png", weblink: "https://paalana.in/", category: "Hospital Website", tech: "WordPress + Elementor" },
+  { kind: "wordpress", name: "Tanva Ayurveda", domain: "tanvaayurveda.com", image: "/assets/website/tanva-ayurveda.png", weblink: "https://tanvaayurveda.com/", category: "Ayurvedic Website", tech: "WordPress + Elementor" },
+  { kind: "wordpress", name: "Byts Interior", domain: "bytsinterior.com", image: "/assets/website/byts-interiors.png", weblink: "https://bytsinterior.com/", category: "Interior Design", tech: "WordPress + Elementor" },
+  { kind: "wordpress", name: "Jimoffset Printers", domain: "jimoffsetprinters.in", image: "/assets/website/jimoffset.png", weblink: "https://jimoffsetprinters.in/", category: "Printing Press", tech: "WordPress + Elementor" },
+  { kind: "wordpress", name: "Deluxe Bifolds", domain: "deluxebifolds.co.uk", image: "/assets/website/deluxe-bifolds.png", weblink: "https://deluxebifolds.co.uk/", category: "Bi-Folds", tech: "WordPress + Elementor" },
+  { kind: "wordpress", name: "Skepskew", domain: "skepskew.com", image: "/assets/website/skepskew.png", weblink: "https://skepskew.com/", category: "Digital Marketing", tech: "WordPress + Elementor" },
+  { kind: "wordpress", name: "Campfinder", domain: "campfinder.in", image: "/assets/website/campfinder.png", weblink: "https://campfinder.in/", category: "Travel", tech: "WordPress + Elementor" },
+  // Mobile
+  { kind: "mobile", name: "StockEx", image: "/assets/flutter-app/stockex.png", installs: "50K+", weblink: "https://play.google.com/store/apps/details?id=com.btechtraders.btechtraders", category: "Stock Trading", tech: "Flutter + Firebase" },
+  { kind: "mobile", name: "OptionXi", image: "/assets/flutter-app/optionxi.png", installs: "4K+", weblink: "https://play.google.com/store/apps/details?id=com.optionxi.app", category: "Options Analytics", tech: "Flutter + Supabase + Python" },
+  { kind: "mobile", name: "Benchmate", image: "/assets/flutter-app/benchmateapp.png", installs: "10K+", weblink: "https://play.google.com/store/apps/details?id=com.studentscafe.benchmate", category: "Education", tech: "Flutter + Firebase" },
+  { kind: "mobile", name: "KCYM App", image: "/assets/flutter-app/kcymapp.png", installs: "4K+", weblink: "https://play.google.com/store/apps/details?id=com.kcym.kcym", category: "Utility", tech: "Flutter + Firebase" },
 ];
 
-const WEB_PROJECTS: WebProject[] = [
-  {
-    name: "OptionXi Web",
-    domain: "app.optionxi.com",
-    image: "/assets/web-app/webapp-optionxi.png",
-    weblink: "https://app.optionxi.com",
-    category: "Finance Platform",
-    tech: "Next.js"
-  }
-];
+const FEATURED_WEBAPP: FeaturedWebApp = {
+  name: "OptionXi Dashboard",
+  domain: "app.optionxi.com",
+  image: "/assets/optionxi-web.png",
+  weblink: "https://app.optionxi.com",
+  category: "Analytics Platform",
+  tech: "Next.js + Python Backend",
+  screenshots: [
+    "/assets/web-app/webapp-optionxi-ss1.png",
+    "/assets/web-app/webapp-optionxi-ss2.png",
+  ],
+};
 
-const APP_PROJECTS: AppProject[] = [
-  {
-    name: "StockEx",
-    image: "/assets/flutter-app/stockex.png",
-    installs: "50K+",
-    weblink: "https://play.google.com/store/apps/details?id=com.btechtraders.btechtraders",
-    category: "Stock Trading",
-    tech: "Flutter + Firebase"
-  },
-  {
-    name: "OptionXi",
-    image: "/assets/flutter-app/optionxi.png",
-    installs: "4K+",
-    weblink: "https://play.google.com/store/apps/details?id=com.optionxi.app",
-    category: "Options Analytics",
-    tech: "Flutter + Supabase + Python"
-  },
-  {
-    name: "Benchmate",
-    image: "/assets/flutter-app/benchmateapp.png",
-    installs: "10K+",
-    weblink: "https://play.google.com/store/apps/details?id=com.studentscafe.benchmate",
-    category: "Education",
-    tech: "Flutter + FIrebase"
-  },
-   {
-    name: "KCYM App",
-    image: "/assets/flutter-app/kcymapp.png",
-    installs: "4K+",
-    weblink: "https://play.google.com/store/apps/details?id=com.kcym.kcym",
-    category: "Utility",
-    tech: "Flutter + FIrebase"
-  }
-];
-
-const WEBAPP_PROJECTS: WebAppProject[] = [
-  {
-    name: "OptionXi Dashboard",
-    domain: "app.optionxi.com",
-    image: "/assets/optionxi-web.png",
-    weblink: "https://app.optionxi.com",
-    category: "Analytics Platform",
-    tech: "Next.js + Python Backend",
-    screenshots: [
-      "/assets/web-app/webapp-optionxi-ss1.png",
-      "/assets/web-app/webapp-optionxi-ss2.png",
-      // "/assets/optionxi-screen-3.png"
-    ]
-  }
-];
+const ERP_PRICE = "4,000";
 
 const ERP_SOLUTIONS: ERPProject[] = [
   {
     title: "Campus ERP",
-    icon: <School className="w-8 h-8 mb-4" />,
-    description: "Complete management for schools and colleges with student tracking, attendance, and fee management.",
+    icon: <School className="h-5 w-5" />,
+    description: "Complete management for schools and colleges, from admissions to fee collection.",
     features: ["Student Management", "Attendance Tracking", "Fee Collection", "Reports & Analytics"],
-    priceStart: "3,999",
-    pricePremium: "6,999",
-    color: "blue"
+    price: ERP_PRICE,
   },
   {
     title: "Manufacturing ERP",
-    icon: <Factory className="w-8 h-8 mb-4" />,
-    description: "Inventory, production, and supply chain tracking with real-time insights and dashboard with notifications",
+    icon: <Factory className="h-5 w-5" />,
+    description: "Inventory, production and supply chain tracking with a real-time dashboard and notifications.",
     features: ["Inventory Control", "Production Planning", "Supply Chain", "Quality Management"],
-    priceStart: "3,999",
-    pricePremium: "6,999",
-    color: "orange"
-  }
+    price: ERP_PRICE,
+  },
 ];
 
-// Tech Stack with real logos (using CDN URLs)
-const TECH_STACK = [
-  { name: "Flutter", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/flutter/flutter-original.svg", color: "text-blue-400" },
-  { name: "Firebase", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/firebase/firebase-plain.svg", color: "text-orange-400" },
-  { name: "Next.js", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nextjs/nextjs-original.svg", color: "text-white" },
-  { name: "Python", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg", color: "text-yellow-400" },
-  { name: "PostgreSQL", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/postgresql/postgresql-original.svg", color: "text-blue-500" },
-  { name: "Node.js", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nodejs/nodejs-original.svg", color: "text-green-500" },
-  { name: "React", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg", color: "text-cyan-400" },
-  { name: "Linux", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/linux/linux-original.svg", color: "text-yellow-300" },
-  { name: "Docker", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/docker/docker-original.svg", color: "text-blue-400" },
-  { name: "Git", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/git/git-original.svg", color: "text-orange-500" }
-];
-
-// Client websites - Add your client sites here
 const CLIENT_SITES: ClientSite[] = [
-  // { name: "Evince Display", url: "https://evincedisplays.co.uk" },
   { name: "Skepskew", url: "https://skepskew.com" },
   { name: "Dubai Docs", url: "https://dubaidocs.com/" },
   { name: "Aloe International", url: "https://aloeinternational.com" },
@@ -237,918 +126,481 @@ const CLIENT_SITES: ClientSite[] = [
   { name: "Sinai Renewal Centre", url: "https://sinairenewalcentre.org/" },
   { name: "Sanjo College", url: "https://sanjocollegeofnursing.org/" },
   { name: "Deivadan", url: "https://deivadan.org/" },
-  { name: "Home for Aged", url: "https://homefortheaged.org/" }
+  { name: "Home for Aged", url: "https://homefortheaged.org/" },
 ];
+
+const STATS = [
+  { value: "60K+", label: "App installs" },
+  { value: "15+", label: "Client websites" },
+  { value: "4", label: "Apps on Play Store" },
+  { value: "2", label: "ERP products" },
+];
+
+const SERVICES = [
+  { icon: <Globe className="h-5 w-5" />, title: "Websites", text: "Fast, SEO-ready WordPress sites built with Elementor." },
+  { icon: <Smartphone className="h-5 w-5" />, title: "Mobile Apps", text: "Flutter apps for Android with Firebase or Supabase backends." },
+  { icon: <Code className="h-5 w-5" />, title: "Web Apps", text: "Next.js dashboards and platforms with Python services." },
+  { icon: <Layers className="h-5 w-5" />, title: "ERP Systems", text: "Campus and manufacturing ERP, ready to roll out." },
+];
+
+/* ------------------------------------------------------------------ */
+/*  Shared bits                                                        */
+/* ------------------------------------------------------------------ */
+
+const container = "mx-auto w-full max-w-6xl px-5 sm:px-8";
+
+function SectionHeading({ eyebrow, title, text }: { eyebrow: string; title: string; text?: string }) {
+  return (
+    <div className="mb-12 max-w-2xl">
+      <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-indigo-600 dark:text-indigo-400">
+        {eyebrow}
+      </p>
+      <h2 className="text-3xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50 sm:text-4xl">
+        {title}
+      </h2>
+      {text && <p className="mt-4 text-base leading-relaxed text-zinc-600 dark:text-zinc-400">{text}</p>}
+    </div>
+  );
+}
+
+const placeholder = (name: string) =>
+  `https://via.placeholder.com/800x500/18181b/ffffff?text=${encodeURIComponent(name)}`;
+
+/* ------------------------------------------------------------------ */
+/*  Page                                                               */
+/* ------------------------------------------------------------------ */
 
 export default function Portfolio() {
   const [darkMode, setDarkMode] = useState(false);
 
-  // useEffect(() => {
-  //   const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-  //   setDarkMode(isDark);
-  // }, []);
+  // Initial theme: saved choice, else system preference
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("theme");
+      if (saved) setDarkMode(saved === "dark");
+      else setDarkMode(window.matchMedia("(prefers-color-scheme: dark)").matches);
+    } catch {
+      /* ignore */
+    }
+  }, []);
 
   useEffect(() => {
-    if (darkMode) {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
+    document.documentElement.classList.toggle("dark", darkMode);
+    try {
+      localStorage.setItem("theme", darkMode ? "dark" : "light");
+    } catch {
+      /* ignore */
     }
   }, [darkMode]);
 
   const handleWhatsAppContact = (type: string, total?: number, selectedItems?: string[]) => {
     let message = "";
-    const phone = "919496672190"; // Replace with your actual WhatsApp number
-    
-    switch(type) {
-      case 'wordpress':
+    switch (type) {
+      case "wordpress":
         if (total && selectedItems && selectedItems.length > 0) {
-          const itemsList = selectedItems.map(item => `• ${item}`).join('\n');
+          const itemsList = selectedItems.map((i) => `• ${i}`).join("\n");
           message = `Hi! I'm interested in the WordPress Web Development package.\n\n*Selected options:*\n${itemsList}\n\n*Total: ₹${total.toLocaleString()}*\n\nI'd like to discuss my requirements.`;
         } else {
           message = `Hi! I'm interested in the WordPress Web Development package. I'd like to discuss my requirements.`;
         }
         break;
-      case 'android':
+      case "android":
         message = `Hi! I'm interested in Android App Development (₹2,000/screen). I have a project in mind.`;
         break;
-      case 'nextjs':
+      case "nextjs":
         message = `Hi! I'm interested in Next.js WebApp Development (₹2,000/screen). Let's discuss my project.`;
         break;
-      case 'campus-erp':
-        message = `Hi! I'm interested in the Campus ERP solution. I'd like to know more about the pricing and features.`;
+      case "campus-erp":
+        message = `Hi! I'm interested in the Campus ERP solution (₹${ERP_PRICE}/month). I'd like to know more about the features.`;
         break;
-      case 'manufacturing-erp':
-        message = `Hi! I'm interested in the Manufacturing ERP solution. Can we discuss implementation details?`;
+      case "manufacturing-erp":
+        message = `Hi! I'm interested in the Manufacturing ERP solution (₹${ERP_PRICE}/month). Can we discuss implementation details?`;
         break;
-      case 'general':
+      case "general":
         message = `Hi! I came across your portfolio and would like to discuss a project.`;
         break;
       default:
         message = `Hi! I'm interested in your development services.`;
     }
-    
-    window.open(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`, '_blank');
+    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, "_blank");
   };
 
+  const scrollTo = (id: string) =>
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+
   return (
-    <div className={`min-h-screen transition-colors duration-300 ${
-      darkMode ? 'bg-slate-950' : 'bg-gray-50'
-    }`}>
-      
-      {/* --- Navbar --- */}
-      <nav className="sticky top-0 z-50 backdrop-blur-xl bg-white/80 dark:bg-slate-900/80 border-b border-gray-200 dark:border-slate-800 shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            <div className="flex items-center gap-3">
-              {/* <div className="w-10 h-10 rounded-xl bg-linear-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white font-bold text-xl">
-                JV
-              </div> */}
-              <h1 className="text-xl sm:text-2xl font-bold bg-linear-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
-                Dev OptionXi
-              </h1>
-            </div>
-            
-            <div className="flex items-center gap-2 sm:gap-4">
-              <button
-                onClick={() => handleWhatsAppContact('general')}
-                className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium transition-all shadow-lg shadow-green-600/30 hover:shadow-green-600/50 text-sm"
-              >
-                <MessageCircle size={18} />
-                <span className="hidden sm:inline">Let's Talk</span>
-              </button>
-              
-              <button
-                onClick={() => setDarkMode(!darkMode)}
-                className="p-2.5 rounded-xl hover:bg-gray-200 dark:hover:bg-slate-800 transition-all border border-gray-200 dark:border-slate-700"
-                aria-label="Toggle Theme"
-              >
-                {darkMode ? (
-                  <Sun size={20} className="text-yellow-400" />
-                ) : (
-                  <Moon size={20} className="text-slate-600" />
-                )}
-              </button>
-            </div>
-          </div>
-        </div>
-      </nav>
+    <div className="min-h-screen bg-white text-zinc-900 antialiased transition-colors duration-300 dark:bg-zinc-950 dark:text-zinc-100">
+      <Navbar
+        darkMode={darkMode}
+        onToggleTheme={() => setDarkMode((d) => !d)}
+        onContact={() => handleWhatsAppContact("general")}
+        onNavigate={scrollTo}
+      />
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-20 sm:space-y-32">
-
-        {/* --- Hero Section --- */}
-        <section className="text-center py-12 sm:py-16 relative">
-          <div className="absolute inset-0 bg-linear-to-r from-blue-600/10 to-indigo-600/10 dark:from-blue-600/5 dark:to-indigo-600/5 rounded-3xl blur-3xl"></div>
-          <div className="relative">
-            <div className="inline-block mb-4 px-4 py-2 bg-blue-100 dark:bg-blue-900/30 rounded-full text-blue-700 dark:text-blue-400 text-sm font-semibold">
-              ✨ Full-Stack Development Services
-            </div>
-            <h2 className="text-4xl sm:text-5xl md:text-7xl font-extrabold tracking-tight mb-6 leading-tight text-gray-900 dark:text-white">
-              Transforming Ideas into <br className="hidden sm:block" />
-              <span className="bg-linear-to-r from-blue-600 via-indigo-600 to-purple-600 bg-clip-text text-transparent">
-                Digital Reality
-              </span>
-            </h2>
-            <p className="max-w-3xl mx-auto text-lg sm:text-xl text-gray-600 dark:text-gray-400 leading-relaxed px-4">
-              Premium Web Development, Mobile Apps, and Custom ERP Solutions <br className="hidden md:block" />
-              built with cutting-edge technology to scale your business.
-            </p>
-            
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mt-10">
-              <button 
-                onClick={() => document.getElementById('portfolio')?.scrollIntoView({ behavior: 'smooth' })}
-                className="w-full sm:w-auto px-8 py-4 bg-linear-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl font-semibold transition-all shadow-xl shadow-blue-600/30 hover:shadow-blue-600/50"
-              >
-                View Projects
-              </button>
-              <button 
-                onClick={() => document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth' })}
-                className="w-full sm:w-auto px-8 py-4 border-2 border-gray-300 dark:border-slate-700 hover:border-blue-600 dark:hover:border-blue-600 text-gray-900 dark:text-white rounded-xl font-semibold transition-all"
-              >
-                See Pricing
-              </button>
-            </div>
-          </div>
-        </section>
-
-        {/* --- Pricing Section --- */}
-        <section id="pricing" className="pb-12">
-          <div className="text-center mb-12">
-            <h3 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4 text-gray-900 dark:text-white">Transparent Pricing</h3>
-            <p className="text-gray-600 dark:text-gray-400 text-base sm:text-lg">No hidden fees. Pay for what you need.</p>
-          </div>
-          
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
-            
-            {/* WordPress Package with Interactive Pricing */}
-            <WordPressPricing onContact={handleWhatsAppContact} darkMode={darkMode} />
-
-            {/* App Development Rates */}
-            <AppDevelopmentPricing onContact={handleWhatsAppContact} />
-
-          </div>
-        </section>
-
-        {/* --- Portfolio Section --- */}
-        <PortfolioSection />
-
-        {/* --- ERP Solutions --- */}
-        <section id="erp">
-          <div className="text-center mb-12">
-            <h3 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4 text-gray-900 dark:text-white">ERP Solutions</h3>
-            <p className="text-gray-600 dark:text-gray-400 text-base sm:text-lg">Custom enterprise solutions for your business</p>
-          </div>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
-            {ERP_SOLUTIONS.map((erp, index) => (
-              <ERPCard key={index} erp={erp} onContact={handleWhatsAppContact} />
-            ))}
-          </div>
-        </section>
-
-        {/* --- Tech Stack Section (OPTIMIZED) --- */}
-        {/* <section className="py-12">
-          <div className="text-center mb-12">
-            <h3 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4 text-gray-900 dark:text-white">Tech Stack</h3>
-            <p className="text-gray-600 dark:text-gray-400 text-base sm:text-lg">Technologies I work with</p>
-          </div>
-          
-          <div className="grid grid-cols-5 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 gap-3 sm:gap-4 max-w-5xl mx-auto">
-            {TECH_STACK.map((tech, index) => (
-              <div 
-                key={index} 
-                className="group flex flex-col items-center gap-2 p-3 sm:p-4 bg-white dark:bg-slate-900 rounded-xl border border-gray-200 dark:border-slate-800 hover:border-blue-500 dark:hover:border-blue-500 transition-all hover:shadow-lg hover:scale-105"
-              >
-                <img 
-                  src={tech.icon} 
-                  alt={tech.name} 
-                  className="w-8 h-8 sm:w-10 sm:h-10 group-hover:scale-110 transition-transform"
-                  style={tech.name === "Next.js" && darkMode ? { filter: 'invert(1)' } : {}}
-                />
-                <span className={`text-[10px] sm:text-xs font-semibold ${tech.color} opacity-0 group-hover:opacity-100 transition-opacity text-center leading-tight`}>
-                  {tech.name}
-                </span>
-              </div>
-            ))}
-          </div>
-        </section> */}
-
-        {/* --- Clients/Websites Showcase --- */}
+      <main>
+        <Hero onNavigate={scrollTo} onContact={() => handleWhatsAppContact("general")} />
+        <Services />
+        <WorkSection />
+        <PricingSection onContact={handleWhatsAppContact} />
+        <ERPSection onContact={handleWhatsAppContact} />
         <ClientShowcase sites={CLIENT_SITES} />
-
-         {/* --- Achievement Banner --- */}
-        {/* <section className="py-8">
-          <div className="bg-linear-to-r from-green-600 to-emerald-600 dark:from-green-700 dark:to-emerald-700 rounded-3xl p-8 sm:p-12 text-white relative overflow-hidden shadow-2xl">
-            <div className="absolute top-0 right-0 w-96 h-96 bg-white/10 rounded-full blur-3xl"></div>
-            <div className="absolute bottom-0 left-0 w-64 h-64 bg-white/5 rounded-full blur-2xl"></div>
-            <div className="relative z-10 text-center">
-              <div className="inline-flex items-center gap-3 mb-4 px-4 py-2 bg-white/20 backdrop-blur-sm rounded-full">
-                <Award className="w-5 h-5" />
-                <span className="font-semibold">Our Flagship Product</span>
-              </div>
-              <h3 className="text-4xl sm:text-5xl md:text-6xl font-bold mb-2">StockEx</h3>
-              <p className="text-lg sm:text-xl mb-6 text-green-100">Real-time Stock Trading Platform</p>
-              <div className="flex items-center justify-center gap-4 flex-wrap">
-                <div className="flex items-center gap-3 px-6 py-4 bg-white/20 backdrop-blur-sm rounded-2xl border border-white/30 shadow-lg">
-                  <div className="p-3 bg-white/20 rounded-xl">
-                    <Download className="w-6 h-6" />
-                  </div>
-                  <div className="text-left">
-                    <p className="text-3xl sm:text-4xl font-bold">50,000+</p>
-                    <p className="text-sm text-green-100">Total Installs</p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-3 px-6 py-4 bg-white/20 backdrop-blur-sm rounded-2xl border border-white/30 shadow-lg">
-                  <div className="p-3 bg-white/20 rounded-xl">
-                    <Users className="w-6 h-6" />
-                  </div>
-                  <div className="text-left">
-                    <p className="text-2xl sm:text-3xl font-bold">Growing</p>
-                    <p className="text-sm text-green-100">Active Users Daily</p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-3 px-6 py-4 bg-white/20 backdrop-blur-sm rounded-2xl border border-white/30 shadow-lg">
-                  <div className="p-3 bg-white/20 rounded-xl">
-                    <Star className="w-6 h-6" />
-                  </div>
-                  <div className="text-left">
-                    <p className="text-2xl sm:text-3xl font-bold">4.5+</p>
-                    <p className="text-sm text-green-100">Rating</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section> */}
-
+        <CTA onContact={() => handleWhatsAppContact("general")} />
       </main>
 
-      {/* --- Footer --- */}
-      <Footer onContact={handleWhatsAppContact} />
+      <Footer onContact={() => handleWhatsAppContact("general")} />
     </div>
   );
 }
 
-// --- Component: Interactive WordPress Pricing ---
-function WordPressPricing({ onContact, darkMode }: { onContact: (type: string, total?: number, selectedItems?: string[]) => void, darkMode: boolean }) {
-  const [selectedOptions, setSelectedOptions] = useState<string[]>(['hosting', 'pages']);
+/* ------------------------------------------------------------------ */
+/*  Navbar                                                             */
+/* ------------------------------------------------------------------ */
 
-  const pricingOptions: PricingOption[] = [
-    {
-      id: 'hosting',
-      icon: <Server size={16} />,
-      label: 'Initial Setup + Hosting',
-      detail: 'Domain, SSL, Cloudflare, 1st Year',
-      price: 5000,
-      required: true,
-      badge: 'Required'
-    },
-    {
-      id: 'pages',
-      icon: <Layout size={16} />,
-      label: 'Web Design (8 Pages)',
-      detail: 'Home, About, Services, etc.',
-      price: 8000,
-      required: true,
-      badge: 'Required'
-    },
-    {
-      id: 'blog',
-      icon: <FileText size={16} />,
-      label: 'Blog Design',
-      detail: 'Custom blog layout',
-      price: 3000,
-      badge: 'Optional'
-    },
-    {
-      id: 'email',
-      icon: <Mail size={16} />,
-      label: 'Professional Email',
-      detail: 'Zoho Workspace (India)',
-      price: 3000,
-      badge: 'Optional'
-    },
-    {
-      id: 'seo',
-      icon: <Mail size={16} />,
-      label: 'SEO and Analytics',
-      detail: 'Google Analytics',
-      price: 5000,
-      badge: 'Optional'
-    },
-    {
-      id: 'payment',
-      icon: <CreditCard size={16} />,
-      label: 'Payment Gateway',
-      detail: 'Razorpay or Stripe',
-      price: 7000,
-      badge: 'Optional'
-    },
-    {
-      id: 'theme',
-      icon: <PenTool size={16} />,
-      label: 'Custom Theme',
-      detail: 'Fully customized design',
-      price: 10000,
-      badge: 'Optional'
-    }
+function Navbar({
+  darkMode, onToggleTheme, onContact, onNavigate,
+}: {
+  darkMode: boolean;
+  onToggleTheme: () => void;
+  onContact: () => void;
+  onNavigate: (id: string) => void;
+}) {
+  const links = [
+    { id: "work", label: "Work" },
+    { id: "pricing", label: "Pricing" },
+    { id: "erp", label: "ERP" },
+    { id: "clients", label: "Clients" },
   ];
 
-  const toggleOption = (id: string) => {
-    const option = pricingOptions.find(opt => opt.id === id);
-    if (option?.required) return;
-
-    setSelectedOptions(prev => 
-      prev.includes(id) 
-        ? prev.filter(optId => optId !== id)
-        : [...prev, id]
-    );
-  };
-
-  const totalPrice = pricingOptions
-    .filter(opt => selectedOptions.includes(opt.id))
-    .reduce((sum, opt) => sum + opt.price, 0);
-
   return (
-    <div className="lg:col-span-2 bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-6 md:p-8 shadow-xl border border-gray-200 dark:border-slate-800">
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-6 gap-3">
-        <div className="flex items-center gap-3">
-          <div className="p-2 sm:p-3 bg-blue-100 dark:bg-blue-900/30 rounded-xl">
-            <Globe className="w-5 h-5 sm:w-6 sm:h-6 text-blue-600 dark:text-blue-400" />
-          </div>
-          <div>
-            <h4 className="text-lg sm:text-xl md:text-2xl font-bold text-gray-900 dark:text-white">WordPress Website</h4>
-            <p className="text-xs sm:text-sm text-gray-500">Built with Elementor</p>
-          </div>
-        </div>
-        <div className="text-left sm:text-right">
-          <p className="text-xs sm:text-sm text-gray-500">Starting at</p>
-          <p className="text-2xl sm:text-3xl font-bold text-blue-600 dark:text-blue-400">₹13,000</p>
-        </div>
-      </div>
-      
-      <div className="space-y-2 mb-6">
-        {pricingOptions.map((option) => (
+    <header className="sticky top-0 z-50 border-b border-zinc-200/70 bg-white/75 backdrop-blur-xl dark:border-zinc-800/70 dark:bg-zinc-950/75">
+      <div className={`${container} flex h-16 items-center justify-between`}>
+        <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="flex items-center gap-2.5">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-900 text-sm font-bold text-white dark:bg-white dark:text-zinc-900">
+            Xi
+          </span>
+          <span className="text-[15px] font-semibold tracking-tight">Dev OptionXi</span>
+        </button>
+
+        <nav className="hidden items-center gap-1 md:flex">
+          {links.map((l) => (
+            <button
+              key={l.id}
+              onClick={() => onNavigate(l.id)}
+              className="rounded-lg px-3.5 py-2 text-sm font-medium text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-white"
+            >
+              {l.label}
+            </button>
+          ))}
+        </nav>
+
+        <div className="flex items-center gap-2">
           <button
-            key={option.id}
-            onClick={() => toggleOption(option.id)}
-            disabled={option.required}
-            className={`w-full flex items-center justify-between p-3 rounded-xl transition-all ${
-              selectedOptions.includes(option.id)
-                ? 'bg-blue-50 dark:bg-blue-900/20 border-2 border-blue-500'
-                : 'bg-gray-50 dark:bg-slate-800/50 border-2 border-transparent hover:border-gray-300 dark:hover:border-slate-700'
-            } ${option.required ? 'cursor-default' : 'cursor-pointer'}`}
+            onClick={onToggleTheme}
+            aria-label="Toggle theme"
+            className="flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-200 text-zinc-600 transition-colors hover:bg-zinc-100 dark:border-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-900"
           >
-            <div className="flex items-center gap-2 sm:gap-3 flex-1 min-w-0">
-              <div className={`p-1.5 sm:p-2 rounded-lg transition-all shrink-0 ${
-                selectedOptions.includes(option.id)
-                  ? 'bg-blue-500 text-white'
-                  : 'bg-gray-200 dark:bg-slate-700 text-gray-600 dark:text-gray-400'
-              }`}>
-                {option.icon}
-              </div>
-              <div className="flex-1 text-left min-w-0">
-                <div className="flex items-center gap-1.5 mb-0.5">
-                  <p className="font-semibold text-gray-900 dark:text-white text-xs sm:text-sm">{option.label}</p>
-                  {option.badge && (
-                    <span className={`text-[9px] sm:text-[10px] px-1.5 py-0.5 rounded-full ${
-                      option.required 
-                        ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400'
-                        : 'bg-gray-200 dark:bg-slate-700 text-gray-600 dark:text-gray-400'
-                    }`}>
-                      {option.badge}
-                    </span>
-                  )}
-                </div>
-                <p className="text-[10px] sm:text-xs text-gray-500 dark:text-gray-400 truncate">{option.detail}</p>
-              </div>
-            </div>
-            
-            <div className="flex items-center gap-2 shrink-0">
-              <span className="font-bold text-gray-900 dark:text-white text-xs sm:text-sm">
-                ₹{(option.price / 1000).toFixed(0)}k
-              </span>
-              {selectedOptions.includes(option.id) ? (
-                <CheckCircle2 className="w-5 h-5 text-blue-500" />
-              ) : (
-                <Circle className="w-5 h-5 text-gray-300 dark:text-slate-600" />
-              )}
-            </div>
+            {darkMode ? <Sun size={16} /> : <Moon size={16} />}
           </button>
-        ))}
-        
-      </div>
-
-      <div className="pt-4 border-t border-gray-200 dark:border-slate-800 space-y-3">
-        <div className="flex justify-between items-center">
-          <span className="text-base sm:text-lg font-bold text-gray-900 dark:text-white">Total</span>
-          <span className="text-2xl sm:text-3xl font-bold text-blue-600 dark:text-blue-400">
-            ₹{totalPrice.toLocaleString()}
-          </span>
-        </div>
-
-        <div className="flex justify-between text-xs">
-          <span className="text-gray-700 dark:text-gray-300">+ Additional Pages</span>
-          <span className="font-semibold text-gray-900 dark:text-white">₹1,000/page</span>
-        </div>
-        
-        <div className="flex items-center justify-between p-3 bg-green-50 dark:bg-green-900/10 rounded-xl">
-          <div className="flex items-center gap-2">
-            <Wrench className="w-4 h-4 text-green-600" />
-            <div>
-              <p className="text-xs sm:text-sm font-semibold text-gray-900 dark:text-white">Hosting AMC</p>
-              <p className="text-[10px] text-gray-600 dark:text-gray-400">Annual Maintenance</p>
-            </div>
-          </div>
-          <span className="font-semibold text-green-600 text-sm">₹3,000/yr</span>
-        </div>
-
-
-      </div>
-
-      <button 
-        onClick={() => {
-          const selectedLabels = pricingOptions
-            .filter(opt => selectedOptions.includes(opt.id))
-            .map(opt => `${opt.label} — ₹${opt.price.toLocaleString()}`);
-          onContact('wordpress', totalPrice, selectedLabels);
-        }}
-        className="w-full mt-4 px-6 py-3 bg-linear-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl font-semibold transition-all flex items-center justify-center gap-2 shadow-lg text-sm sm:text-base"
-      >
-        <MessageCircle size={18} />
-        Get Started - ₹{totalPrice.toLocaleString()}
-      </button>
-    </div>
-  );
-}
-
-// --- Component: App Development Pricing ---
-function AppDevelopmentPricing({ onContact }: { onContact: (type: string) => void }) {
-  return (
-    <div className="lg:col-span-1 bg-linear-to-br from-slate-900 to-slate-950 text-white rounded-3xl p-6 shadow-2xl border border-slate-800 relative overflow-hidden">
-      <div className="absolute top-0 right-0 w-64 h-64 bg-blue-600/10 rounded-full blur-3xl"></div>
-      
-      <div className="relative">
-        <div className="flex items-center gap-3 mb-8">
-          <div className="p-3 bg-white/10 rounded-xl">
-            <Smartphone className="w-6 h-6 text-green-400" />
-          </div>
-          <h4 className="text-xl sm:text-2xl font-bold">App Development</h4>
-        </div>
-        
-        <div className="space-y-6">
-          {/* Android App Card */}
-          <div className="p-5 bg-white/5 backdrop-blur-sm rounded-2xl border border-white/10 hover:border-green-400/30 transition-all group">
-            <div className="flex items-center gap-2 mb-3">
-              <Smartphone className="w-5 h-5 text-green-400" />
-              <h5 className="font-bold text-base sm:text-lg text-green-400">Android App</h5>
-            </div>
-            <p className="text-2xl sm:text-3xl font-bold mb-2">
-              ₹2,000 <span className="text-sm font-normal text-gray-400">/ screen</span>
-            </p>
-            <p className="text-xs text-gray-400 mb-4">+ Functionality charges</p>
-            
-            <div className="flex items-center gap-2 mb-4 p-2 bg-white/5 rounded-lg">
-              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/flutter/flutter-original.svg" alt="Flutter" className="w-5 h-5" />
-              <span className="text-xs text-gray-400">+</span>
-              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/firebase/firebase-plain.svg" alt="Firebase" className="w-5 h-5" />
-              <span className="text-xs font-medium ml-2">Flutter + Firebase</span>
-            </div>
-            
-            <div className="text-xs text-gray-500 space-y-1 mb-4">
-              <p>• Cross-platform ready</p>
-              <p>• Backend integration</p>
-              <p>• Push notifications</p>
-            </div>
-            <button 
-              onClick={() => onContact('android')}
-              className="w-full px-4 py-3 bg-green-600 hover:bg-green-700 rounded-lg font-semibold transition-all flex items-center justify-center gap-2 text-sm"
-            >
-              <MessageCircle size={18} />
-              Build My App
-            </button>
-          </div>
-
-          {/* Next.js WebApp Card */}
-          <div className="p-5 bg-white/5 backdrop-blur-sm rounded-2xl border border-white/10 hover:border-blue-400/30 transition-all group">
-            <div className="flex items-center gap-2 mb-3">
-              <Code className="w-5 h-5 text-blue-400" />
-              <h5 className="font-bold text-base sm:text-lg text-blue-400">Next.js WebApp</h5>
-            </div>
-            <p className="text-2xl sm:text-3xl font-bold mb-2">
-              ₹2,000 <span className="text-sm font-normal text-gray-400">/ screen</span>
-            </p>
-            <p className="text-xs text-gray-400 mb-4">+ Functionality charges</p>
-            
-            <div className="flex items-center gap-2 mb-4 p-2 bg-white/5 rounded-lg">
-              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nextjs/nextjs-original.svg" alt="Next.js" className="w-5 h-5 invert" />
-              <span className="text-xs font-medium ml-2">Next.js</span>
-            </div>
-            
-            <div className="text-xs text-gray-500 space-y-1 mb-4">
-              <p>• Modern React framework</p>
-              <p>• SEO optimized</p>
-              <p>• API integration</p>
-            </div>
-            <button 
-              onClick={() => onContact('nextjs')}
-              className="w-full px-4 py-3 bg-blue-600 hover:bg-blue-700 rounded-lg font-semibold transition-all flex items-center justify-center gap-2 text-sm"
-            >
-              <MessageCircle size={18} />
-              Start Project
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// --- Component: Portfolio Section ---
-function PortfolioSection() {
-  return (
-    <section id="portfolio">
-      <div className="text-center mb-12">
-        <h3 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4 text-gray-900 dark:text-white">Featured Projects</h3>
-        <p className="text-gray-600 dark:text-gray-400 text-base sm:text-lg">Real products, real impact, real results</p>
-      </div>
-
-      {/* WordPress Projects FIRST */}
-      <div className="mb-16">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 mb-6">
-          <PenTool className="w-6 h-6 text-blue-500 dark:text-blue-400" />
-          <h4 className="text-2xl font-bold text-gray-900 dark:text-white">WordPress Sites</h4>
-          <span className="ml-0 sm:ml-auto text-sm text-gray-500 bg-gray-200 dark:bg-slate-800 px-3 py-1 rounded-full">
-            Elementor
-          </span>
-        </div>
-        
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-          {WORDPRESS_PROJECTS.map((item, index) => (
-            <ProjectCard key={index} project={item} />
-          ))}
-        </div>
-      </div>
-
-      {/* Mobile Apps SECOND */}
-      <div className="mb-16">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 mb-6">
-          <Smartphone className="w-6 h-6 text-green-600 dark:text-green-400" />
-          <h4 className="text-2xl font-bold text-gray-900 dark:text-white">Mobile Applications</h4>
-          <span className="ml-0 sm:ml-auto text-sm text-gray-500 bg-gray-200 dark:bg-slate-800 px-3 py-1 rounded-full">
-            Flutter + Firebase
-          </span>
-        </div>
-        
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-          {APP_PROJECTS.map((item, index) => (
-            <AppCard key={index} app={item} />
-          ))}
-        </div>
-      </div>
-
-      {/* Web Applications THIRD */}
-      <div className="mb-16">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 mb-6">
-          <Globe className="w-6 h-6 text-blue-600 dark:text-blue-400" />
-          <h4 className="text-2xl font-bold text-gray-900 dark:text-white">Web Applications</h4>
-          <span className="ml-0 sm:ml-auto text-sm text-gray-500 bg-gray-200 dark:bg-slate-800 px-3 py-1 rounded-full">
-            Next.js
-          </span>
-        </div>
-        
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-          {WEB_PROJECTS.map((item, index) => (
-            <ProjectCard key={index} project={item} />
-          ))}
-        </div>
-      </div>
-
-      {/* WebApp Showcase LAST */}
-      <div>
-        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 mb-6">
-          <Layers className="w-6 h-6 text-purple-600 dark:text-purple-400" />
-          <h4 className="text-2xl font-bold text-gray-900 dark:text-white">Full-Stack WebApps</h4>
-          <span className="ml-0 sm:ml-auto text-sm text-gray-500 bg-gray-200 dark:bg-slate-800 px-3 py-1 rounded-full">
-            Next.js + Python
-          </span>
-        </div>
-        
-        {WEBAPP_PROJECTS.map((item, index) => (
-          <WebAppShowcase key={index} webapp={item} />
-        ))}
-      </div>
-    </section>
-  );
-}
-
-// --- Component: Client Showcase with Autoscroll & Fading Sides ---
-// Drop-in replacement. Requires: useEffect, useRef imported from 'react'
-// (already present in your portfolio file)
-
-function ClientShowcase({ sites }: { sites: ClientSite[] }) {
-  const trackRef = useRef<HTMLDivElement>(null);
-  const animRef = useRef<number | null>(null);
-  const pausedRef = useRef(false);
-  const posRef = useRef(0);
-
-  // Duplicate list for seamless infinite loop
-  const duplicated = [...sites, ...sites];
-
-  const getFaviconUrl = (url: string) => {
-    try {
-      const domain = new URL(url).hostname;
-      return `https://www.google.com/s2/favicons?domain=${domain}&sz=128`;
-    } catch {
-      return null;
-    }
-  };
-
-  useEffect(() => {
-    const track = trackRef.current;
-    if (!track) return;
-
-    const speed = 0.45; // px per frame — tweak for faster/slower
-
-    const step = () => {
-      if (!pausedRef.current) {
-        posRef.current += speed;
-        // Snap back at exactly the halfway point (the duplicate boundary)
-        const half = track.scrollWidth / 2;
-        if (posRef.current >= half) posRef.current = 0;
-        track.style.transform = `translateX(-${posRef.current}px)`;
-      }
-      animRef.current = requestAnimationFrame(step);
-    };
-
-    animRef.current = requestAnimationFrame(step);
-    return () => {
-      if (animRef.current !== null) cancelAnimationFrame(animRef.current);
-    };
-  }, []);
-
-  return (
-    <section className="py-16 overflow-hidden">
-      {/* Header */}
-      <div className="text-center mb-12">
-        <p className="text-xs font-semibold tracking-widest uppercase text-blue-500 dark:text-blue-400 mb-3">
-          Our Clients
-        </p>
-        <h3 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4 text-gray-900 dark:text-white">
-          Trusted By
-        </h3>
-        <p className="text-gray-600 dark:text-gray-400 text-base sm:text-lg">
-          Companies and brands we've worked with
-        </p>
-      </div>
-
-      {/* Scroll track + fade overlays */}
-      <div className="relative">
-        {/* Left fade */}
-        <div className="pointer-events-none absolute left-0 top-0 bottom-0 w-28 z-10
-          bg-linear-to-r from-gray-50 to-transparent
-          dark:from-slate-950 dark:to-transparent" />
-        {/* Right fade */}
-        <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-28 z-10
-          bg-linear-to-l from-gray-50 to-transparent
-          dark:from-slate-950 dark:to-transparent" />
-
-        <div className="overflow-hidden py-4">
-          <div
-            ref={trackRef}
-            className="flex gap-5 will-change-transform"
-            style={{ width: "max-content" }}
-            onMouseEnter={() => (pausedRef.current = true)}
-            onMouseLeave={() => (pausedRef.current = false)}
+          <button
+            onClick={onContact}
+            className="flex h-9 items-center gap-2 rounded-lg bg-zinc-900 px-4 text-sm font-medium text-white transition-colors hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
           >
-            {duplicated.map((site, index) => {
-              const faviconUrl = getFaviconUrl(site.url);
-              return (
-                <a
-                  key={index}
-                  href={site.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group flex flex-col items-center gap-3 px-6 py-5 rounded-2xl
-                    bg-white dark:bg-slate-900
-                    border border-gray-100 dark:border-slate-800
-                    hover:border-blue-400 dark:hover:border-blue-500
-                    hover:-translate-y-1 hover:shadow-xl
-                    transition-all duration-300 min-w-32.5"
-                  style={{ boxShadow: "0 2px 12px 0 rgba(0,0,0,0.06)" }}
-                >
-                  {/* Icon container */}
-                  <div className="relative w-14 h-14 flex items-center justify-center">
-                    {/* Background pill that tints on hover */}
-                    <div className="absolute inset-0 rounded-xl
-                      bg-linear-to-br from-gray-50 to-gray-100
-                      dark:from-slate-800 dark:to-slate-700
-                      group-hover:from-blue-50 group-hover:to-indigo-50
-                      dark:group-hover:from-blue-950 dark:group-hover:to-indigo-950
-                      transition-all duration-300" />
-                    {faviconUrl ? (
-                      <img
-                        src={faviconUrl}
-                        alt={site.name}
-                        className="relative w-8 h-8 object-contain
-                          group-hover:scale-110 transition-transform duration-300"
-                        onError={(e) => {
-                          const img = e.target as HTMLImageElement;
-                          img.style.display = "none";
-                          const wrap = img.parentElement;
-                          if (wrap) {
-                            const fb = document.createElement("span");
-                            fb.className =
-                              "relative text-xl font-bold text-blue-600 dark:text-blue-400";
-                            fb.textContent = site.name.charAt(0).toUpperCase();
-                            wrap.appendChild(fb);
-                          }
-                        }}
-                      />
-                    ) : (
-                      <span className="relative text-xl font-bold
-                        bg-linear-to-br from-blue-500 to-indigo-500
-                        bg-clip-text text-transparent
-                        group-hover:scale-110 transition-transform duration-300">
-                        {site.name.charAt(0).toUpperCase()}
-                      </span>
-                    )}
-                  </div>
+            <MessageCircle size={15} />
+            <span className="hidden sm:inline">Let&apos;s talk</span>
+          </button>
+        </div>
+      </div>
+    </header>
+  );
+}
 
-                  {/* Site name */}
-                  <span className="text-xs font-semibold text-gray-600 dark:text-gray-400
-                    text-center leading-tight max-w-25
-                    group-hover:text-blue-600 dark:group-hover:text-blue-400
-                    transition-colors duration-300">
-                    {site.name}
-                  </span>
-                </a>
-              );
-            })}
+/* ------------------------------------------------------------------ */
+/*  Hero                                                               */
+/* ------------------------------------------------------------------ */
+
+function Hero({ onNavigate, onContact }: { onNavigate: (id: string) => void; onContact: () => void }) {
+  return (
+    <section className="relative overflow-hidden">
+      {/* Background: soft grid + glow */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 opacity-[0.5] dark:opacity-[0.35]"
+        style={{
+          backgroundImage:
+            "linear-gradient(to right, rgb(161 161 170 / 0.18) 1px, transparent 1px), linear-gradient(to bottom, rgb(161 161 170 / 0.18) 1px, transparent 1px)",
+          backgroundSize: "56px 56px",
+          maskImage: "radial-gradient(ellipse 70% 60% at 50% 0%, black 40%, transparent 100%)",
+          WebkitMaskImage: "radial-gradient(ellipse 70% 60% at 50% 0%, black 40%, transparent 100%)",
+        }}
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute left-1/2 top-[-12rem] h-[28rem] w-[44rem] -translate-x-1/2 rounded-full bg-indigo-500/20 blur-[120px] dark:bg-indigo-500/15"
+      />
+
+      <div className={`${container} relative pb-20 pt-20 sm:pb-28 sm:pt-28`}>
+        <div className="mx-auto max-w-3xl text-center">
+          <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-white/70 px-3.5 py-1.5 text-xs font-medium text-zinc-600 backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/70 dark:text-zinc-400">
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+            </span>
+            Available for new projects
           </div>
+
+          <h1 className="text-4xl font-semibold leading-[1.08] tracking-tight sm:text-6xl">
+            Websites, apps and ERP systems{" "}
+            <span className="bg-gradient-to-r from-indigo-600 to-violet-500 bg-clip-text text-transparent dark:from-indigo-400 dark:to-violet-400">
+              built to scale.
+            </span>
+          </h1>
+
+          <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-zinc-600 dark:text-zinc-400">
+            Full-stack development with Flutter, Next.js, Python and WordPress. Clear pricing,
+            quick delivery and products already used by tens of thousands of people.
+          </p>
+
+          <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <button
+              onClick={() => onNavigate("work")}
+              className="group inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-zinc-900 px-7 text-sm font-medium text-white transition-colors hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200 sm:w-auto"
+            >
+              View projects
+              <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" />
+            </button>
+            <button
+              onClick={onContact}
+              className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-zinc-300 px-7 text-sm font-medium transition-colors hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-900 sm:w-auto"
+            >
+              <MessageCircle size={16} />
+              Chat on WhatsApp
+            </button>
+          </div>
+        </div>
+
+        {/* Stats */}
+        <dl className="mx-auto mt-20 grid max-w-4xl grid-cols-2 gap-px overflow-hidden rounded-2xl border border-zinc-200 bg-zinc-200 dark:border-zinc-800 dark:bg-zinc-800 sm:grid-cols-4">
+          {STATS.map((s) => (
+            <div key={s.label} className="bg-white px-6 py-6 text-center dark:bg-zinc-950">
+              <dt className="order-2 mt-1 text-xs text-zinc-500 dark:text-zinc-400">{s.label}</dt>
+              <dd className="text-3xl font-semibold tracking-tight">{s.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  Services                                                           */
+/* ------------------------------------------------------------------ */
+
+function Services() {
+  return (
+    <section className="border-y border-zinc-200 bg-zinc-50 py-20 dark:border-zinc-900 dark:bg-zinc-900/30">
+      <div className={container}>
+        <SectionHeading
+          eyebrow="What I build"
+          title="One developer, the whole stack"
+          text="From a simple business website to a production trading app, everything is designed, built and deployed end to end."
+        />
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {SERVICES.map((s) => (
+            <div
+              key={s.title}
+              className="rounded-2xl border border-zinc-200 bg-white p-6 transition-all hover:-translate-y-0.5 hover:border-zinc-300 hover:shadow-lg hover:shadow-zinc-900/5 dark:border-zinc-800 dark:bg-zinc-950 dark:hover:border-zinc-700"
+            >
+              <div className="mb-5 flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-400">
+                {s.icon}
+              </div>
+              <h3 className="font-semibold">{s.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">{s.text}</p>
+            </div>
+          ))}
         </div>
       </div>
     </section>
   );
 }
 
-// --- Component: Project Card ---
-function ProjectCard({ project }: { project: WebProject }) {
+/* ------------------------------------------------------------------ */
+/*  Work                                                               */
+/* ------------------------------------------------------------------ */
+
+function WorkSection() {
+  const [filter, setFilter] = useState<"all" | ProjectKind>("all");
+
+  const tabs: { id: "all" | ProjectKind; label: string }[] = [
+    { id: "all", label: "All" },
+    { id: "wordpress", label: "Websites" },
+    { id: "mobile", label: "Mobile apps" },
+  ];
+
+  const visible = PROJECTS.filter((p) => filter === "all" || p.kind === filter);
+
   return (
-    <a 
-      href={project.weblink} 
-      target="_blank" 
+    <section id="work" className="py-24">
+      <div className={container}>
+        <SectionHeading
+          eyebrow="Selected work"
+          title="Real products with real users"
+          text="A mix of client websites and apps I've shipped, several of them live on the Play Store."
+        />
+
+        <WebAppShowcase webapp={FEATURED_WEBAPP} />
+
+        <div className="mb-8 mt-16 flex flex-wrap items-center gap-2">
+          {tabs.map((t) => (
+            <button
+              key={t.id}
+              onClick={() => setFilter(t.id)}
+              className={`rounded-full px-4 py-2 text-sm font-medium transition-colors ${
+                filter === t.id
+                  ? "bg-zinc-900 text-white dark:bg-white dark:text-zinc-900"
+                  : "border border-zinc-200 text-zinc-600 hover:bg-zinc-100 dark:border-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-900"
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
+          <span className="ml-auto text-sm text-zinc-500">{visible.length} projects</span>
+        </div>
+
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {visible.map((p) => (
+            <ProjectCard key={p.name} project={p} />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function ProjectCard({ project }: { project: Project }) {
+  const isMobile = project.kind === "mobile";
+  return (
+    <a
+      href={project.weblink}
+      target="_blank"
       rel="noopener noreferrer"
-      className="group block relative overflow-hidden rounded-2xl bg-white dark:bg-slate-900 shadow-lg hover:shadow-2xl transition-all duration-500 border border-gray-200 dark:border-slate-800"
+      className="group flex flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white transition-all hover:-translate-y-1 hover:border-zinc-300 hover:shadow-xl hover:shadow-zinc-900/5 dark:border-zinc-800 dark:bg-zinc-900/40 dark:hover:border-zinc-700"
     >
-      <div className="aspect-video w-full overflow-hidden bg-linear-to-br from-gray-200 to-gray-300 dark:from-slate-800 dark:to-slate-900 relative">
-        <img 
-          src={project.image} 
-          alt={project.name} 
-          className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700"
+      <div className="relative aspect-[16/10] overflow-hidden bg-zinc-100 dark:bg-zinc-900">
+        <img
+          src={project.image}
+          alt={project.name}
+          loading="lazy"
+          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
           onError={(e) => {
-            const target = e.target as HTMLImageElement;
-            target.src = 'https://via.placeholder.com/600x400/3B82F6/FFFFFF?text=' + encodeURIComponent(project.name);
+            (e.target as HTMLImageElement).src = placeholder(project.name);
           }}
         />
-        <div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end justify-center pb-6">
-          <span className="text-white font-semibold flex items-center gap-2 transform translate-y-4 group-hover:translate-y-0 transition-transform">
-            View the website <ExternalLink size={16} />
+        {isMobile && project.installs && (
+          <div className="absolute right-3 top-3 flex items-center gap-1.5 rounded-full bg-white/90 px-2.5 py-1 text-xs font-semibold text-zinc-900 shadow-sm backdrop-blur dark:bg-zinc-950/90 dark:text-white">
+            <Download size={12} className="text-emerald-600" />
+            {project.installs}
+          </div>
+        )}
+        <div className="absolute inset-0 flex items-end justify-end bg-gradient-to-t from-black/50 to-transparent p-4 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-zinc-900">
+            <ArrowUpRight size={16} />
           </span>
         </div>
       </div>
-      
-      <div className="p-6">
-        <h4 className="text-xl font-bold mb-2 text-gray-900 dark:text-white">{project.name}</h4>
-        <p className="text-sm text-blue-600 dark:text-blue-400 mb-3">{project.domain}</p>
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-medium px-3 py-1.5 bg-blue-100 dark:bg-blue-900/30 rounded-lg text-blue-700 dark:text-blue-400">
+
+      <div className="flex flex-1 flex-col p-5">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h3 className="truncate font-semibold">{project.name}</h3>
+            <p className="mt-0.5 truncate text-sm text-zinc-500 dark:text-zinc-400">
+              {project.domain ?? "Google Play"}
+            </p>
+          </div>
+          <span className="shrink-0 rounded-md bg-zinc-100 px-2 py-1 text-[11px] font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
             {project.category}
           </span>
-          <span className="text-xs text-gray-500 dark:text-gray-400">{project.tech}</span>
         </div>
+        <p className="mt-4 border-t border-zinc-100 pt-3 text-xs text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
+          {project.tech}
+        </p>
       </div>
     </a>
   );
 }
 
-// --- Component: App Card ---
-function AppCard({ app }: { app: AppProject }) {
-  return (
-    <a 
-      href={app.weblink} 
-      target="_blank" 
-      rel="noopener noreferrer"
-      className="group block relative overflow-hidden rounded-2xl bg-white dark:bg-slate-900 shadow-lg hover:shadow-2xl transition-all duration-500 border border-gray-200 dark:border-slate-800"
-    >
-      <div className="aspect-video w-full overflow-hidden bg-linear-to-br from-green-100 to-emerald-200 dark:from-green-900/20 dark:to-emerald-900/20 relative">
-        <img 
-          src={app.image} 
-          alt={app.name} 
-          className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700"
-          onError={(e) => {
-            const target = e.target as HTMLImageElement;
-            target.src = 'https://via.placeholder.com/600x400/10B981/FFFFFF?text=' + encodeURIComponent(app.name);
-          }}
-        />
-        <div className="absolute top-4 right-4 bg-white dark:bg-slate-900 px-3 py-1.5 rounded-full flex items-center gap-2 shadow-lg">
-          <Download size={14} className="text-green-600" />
-          <span className="text-sm font-bold text-green-600">{app.installs}</span>
-        </div>
-        <div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end justify-center pb-6">
-          <span className="text-white font-semibold flex items-center gap-2 transform translate-y-4 group-hover:translate-y-0 transition-transform">
-            View Details <ExternalLink size={16} />
-          </span>
-        </div>
-      </div>
-      
-      <div className="p-6">
-        <h4 className="text-xl font-bold mb-2 text-gray-900 dark:text-white">{app.name}</h4>
-        <div className="flex items-center justify-between mb-3">
-          <span className="text-xs font-medium px-3 py-1.5 bg-green-100 dark:bg-green-900/30 rounded-lg text-green-700 dark:text-green-400">
-            {app.category}
-          </span>
-          <div className="flex items-center gap-1 text-green-600">
-            <TrendingUp size={14} />
-            <span className="text-xs font-semibold">{app.installs}</span>
-          </div>
-        </div>
-        <p className="text-xs text-gray-500 dark:text-gray-400">{app.tech}</p>
-      </div>
-    </a>
-  );
-}
-
-// --- Component: WebApp Showcase ---
-function WebAppShowcase({ webapp }: { webapp: WebAppProject }) {
-  const [currentScreen, setCurrentScreen] = useState(0);
+function WebAppShowcase({ webapp }: { webapp: FeaturedWebApp }) {
+  const [current, setCurrent] = useState(0);
 
   return (
-    <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 shadow-xl border border-gray-200 dark:border-slate-800">
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <div className="flex flex-col justify-center">
-          <div className="inline-block mb-4">
-            <span className="px-3 py-1.5 bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-400 rounded-full text-xs font-semibold">
-              {webapp.tech}
-            </span>
-          </div>
-          <h4 className="text-2xl sm:text-3xl font-bold mb-3 text-gray-900 dark:text-white">{webapp.name}</h4>
-          <p className="text-blue-600 dark:text-blue-400 mb-4">{webapp.domain}</p>
-          <p className="text-gray-600 dark:text-gray-400 mb-6 leading-relaxed">
-            A comprehensive {webapp.category.toLowerCase()} built with Next.js frontend and Python backend, 
-            featuring real-time data processing and advanced analytics capabilities.
+    <div className="overflow-hidden rounded-3xl border border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900/40">
+      <div className="grid lg:grid-cols-5">
+        <div className="flex flex-col justify-center p-8 sm:p-10 lg:col-span-2">
+          <span className="mb-5 inline-flex w-fit items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300">
+            <Sparkles size={12} /> Featured · {webapp.tech}
+          </span>
+          <h3 className="text-2xl font-semibold tracking-tight sm:text-3xl">{webapp.name}</h3>
+          <p className="mt-1 text-sm text-zinc-500">{webapp.domain}</p>
+          <p className="mt-4 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+            A full {webapp.category.toLowerCase()} with a Next.js frontend and a Python backend,
+            built for real-time data processing and advanced analytics.
           </p>
-          
-          <div className="space-y-3 mb-6">
-            <div className="flex items-center gap-3 text-gray-700 dark:text-gray-300">
-              <Zap className="w-5 h-5 text-purple-600" />
-              <span className="text-sm">Real-time data updates</span>
-            </div>
-            <div className="flex items-center gap-3 text-gray-700 dark:text-gray-300">
-              <Server className="w-5 h-5 text-purple-600" />
-              <span className="text-sm">Python backend integration</span>
-            </div>
-            <div className="flex items-center gap-3 text-gray-700 dark:text-gray-300">
-              <Users className="w-5 h-5 text-purple-600" />
-              <span className="text-sm">User authentication & management</span>
-            </div>
-          </div>
 
-          <a 
-            href={webapp.weblink} 
-            target="_blank" 
+          <ul className="mt-6 space-y-3 text-sm">
+            {[
+              { i: <Zap size={16} />, t: "Real-time data updates" },
+              { i: <Server size={16} />, t: "Python backend integration" },
+              { i: <Users size={16} />, t: "User authentication & management" },
+            ].map((f) => (
+              <li key={f.t} className="flex items-center gap-3 text-zinc-700 dark:text-zinc-300">
+                <span className="text-indigo-600 dark:text-indigo-400">{f.i}</span>
+                {f.t}
+              </li>
+            ))}
+          </ul>
+
+          <a
+            href={webapp.weblink}
+            target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-purple-600 hover:bg-purple-700 text-white rounded-xl font-semibold transition-all shadow-lg shadow-purple-600/30 w-fit"
+            className="mt-8 inline-flex h-11 w-fit items-center gap-2 rounded-xl bg-zinc-900 px-5 text-sm font-medium text-white transition-colors hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
           >
-            View Project <ExternalLink size={18} />
+            Open project <ExternalLink size={15} />
           </a>
         </div>
 
-        <div className="relative">
-          <div className="aspect-video bg-linear-to-br from-purple-100 to-indigo-200 dark:from-purple-900/20 dark:to-indigo-900/20 rounded-2xl overflow-hidden shadow-2xl">
-            <img 
-              src={webapp.screenshots?.[currentScreen] || webapp.image} 
-              alt={`${webapp.name} screenshot ${currentScreen + 1}`} 
-              className="w-full h-full object-cover"
-              onError={(e) => {
-                const target = e.target as HTMLImageElement;
-                target.src = 'https://via.placeholder.com/800x450/8B5CF6/FFFFFF?text=' + encodeURIComponent(webapp.name);
-              }}
-            />
+        <div className="border-t border-zinc-200 bg-zinc-100 p-5 dark:border-zinc-800 dark:bg-zinc-900 sm:p-8 lg:col-span-3 lg:border-l lg:border-t-0">
+          <div className="overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-xl shadow-zinc-900/10 dark:border-zinc-700 dark:bg-zinc-950">
+            <div className="flex items-center gap-1.5 border-b border-zinc-200 px-3.5 py-2.5 dark:border-zinc-800">
+              <span className="h-2.5 w-2.5 rounded-full bg-zinc-300 dark:bg-zinc-700" />
+              <span className="h-2.5 w-2.5 rounded-full bg-zinc-300 dark:bg-zinc-700" />
+              <span className="h-2.5 w-2.5 rounded-full bg-zinc-300 dark:bg-zinc-700" />
+              <span className="ml-3 truncate rounded-md bg-zinc-100 px-3 py-0.5 text-[11px] text-zinc-500 dark:bg-zinc-900">
+                {webapp.domain}
+              </span>
+            </div>
+            <div className="aspect-video">
+              <img
+                src={webapp.screenshots[current] || webapp.image}
+                alt={`${webapp.name} screenshot ${current + 1}`}
+                className="h-full w-full object-cover"
+                onError={(e) => {
+                  (e.target as HTMLImageElement).src = placeholder(webapp.name);
+                }}
+              />
+            </div>
           </div>
-          
-          {webapp.screenshots && webapp.screenshots.length > 1 && (
-            <div className="flex justify-center gap-2 mt-4">
-              {webapp.screenshots.map((_, index) => (
+
+          {webapp.screenshots.length > 1 && (
+            <div className="mt-5 flex justify-center gap-2">
+              {webapp.screenshots.map((_, i) => (
                 <button
-                  key={index}
-                  onClick={() => setCurrentScreen(index)}
-                  className={`w-2.5 h-2.5 rounded-full transition-all ${
-                    currentScreen === index 
-                      ? 'bg-purple-600 w-8' 
-                      : 'bg-gray-300 dark:bg-slate-700'
+                  key={i}
+                  onClick={() => setCurrent(i)}
+                  aria-label={`View screenshot ${i + 1}`}
+                  className={`h-1.5 rounded-full transition-all ${
+                    current === i ? "w-8 bg-indigo-600" : "w-3 bg-zinc-300 dark:bg-zinc-700"
                   }`}
-                  aria-label={`View screenshot ${index + 1}`}
                 />
               ))}
             </div>
@@ -1159,72 +611,282 @@ function WebAppShowcase({ webapp }: { webapp: WebAppProject }) {
   );
 }
 
-// --- Component: ERP Card ---
-function ERPCard({ erp, onContact }: { erp: ERPProject, onContact: (t: string) => void }) {
-  const colorMap = {
-    blue: {
-      gradient: 'from-blue-500 to-cyan-500',
-      bg: 'bg-blue-100 dark:bg-blue-900/30',
-      text: 'text-blue-600 dark:text-blue-400',
-      button: 'from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 shadow-blue-600/30'
-    },
-    orange: {
-      gradient: 'from-orange-500 to-red-500',
-      bg: 'bg-orange-100 dark:bg-orange-900/30',
-      text: 'text-orange-600 dark:text-orange-400',
-      button: 'from-orange-600 to-red-600 hover:from-orange-700 hover:to-red-700 shadow-orange-600/30'
-    }
+/* ------------------------------------------------------------------ */
+/*  Pricing                                                            */
+/* ------------------------------------------------------------------ */
+
+function PricingSection({
+  onContact,
+}: {
+  onContact: (type: string, total?: number, selectedItems?: string[]) => void;
+}) {
+  return (
+    <section id="pricing" className="border-y border-zinc-200 bg-zinc-50 py-24 dark:border-zinc-900 dark:bg-zinc-900/30">
+      <div className={container}>
+        <SectionHeading
+          eyebrow="Pricing"
+          title="Simple, transparent pricing"
+          text="Pick exactly what you need. No hidden fees, no surprise add-ons."
+        />
+        <div className="grid gap-6 lg:grid-cols-5">
+          <WordPressPricing onContact={onContact} />
+          <AppDevelopmentPricing onContact={onContact} />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function WordPressPricing({
+  onContact,
+}: {
+  onContact: (type: string, total?: number, selectedItems?: string[]) => void;
+}) {
+  const [selected, setSelected] = useState<string[]>(["hosting", "pages"]);
+
+  const options: PricingOption[] = [
+    { id: "hosting", icon: <Server size={16} />, label: "Initial Setup + Hosting", detail: "Domain, SSL, Cloudflare, 1st year", price: 5000, required: true },
+    { id: "pages", icon: <Layout size={16} />, label: "Web Design (8 Pages)", detail: "Home, About, Services, etc.", price: 8000, required: true },
+    { id: "blog", icon: <FileText size={16} />, label: "Blog Design", detail: "Custom blog layout", price: 3000 },
+    { id: "email", icon: <Mail size={16} />, label: "Professional Email", detail: "Zoho Workspace (India)", price: 3000 },
+    { id: "seo", icon: <Search size={16} />, label: "SEO and Analytics", detail: "Google Analytics", price: 5000 },
+    { id: "payment", icon: <CreditCard size={16} />, label: "Payment Gateway", detail: "Razorpay or Stripe", price: 7000 },
+    { id: "theme", icon: <PenTool size={16} />, label: "Custom Theme", detail: "Fully customized design", price: 10000 },
+  ];
+
+  const toggle = (id: string) => {
+    if (options.find((o) => o.id === id)?.required) return;
+    setSelected((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
   };
 
-  const colors = colorMap[erp.color];
+  const total = options.filter((o) => selected.includes(o.id)).reduce((s, o) => s + o.price, 0);
 
   return (
-    <div className="group relative overflow-hidden rounded-3xl bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 shadow-lg hover:shadow-2xl transition-all duration-500">
-      <div className={`absolute top-0 right-0 w-64 h-64 bg-linear-to-br ${colors.gradient} opacity-10 rounded-full blur-3xl group-hover:scale-150 transition-transform duration-700`}></div>
-      
-      <div className="relative p-6 sm:p-8">
-        <div className={`${colors.bg} w-fit p-3 rounded-2xl mb-4`}>
-          {React.cloneElement(erp.icon as React.ReactElement<{ className?: string }>, { 
-            className: `w-8 h-8 ${colors.text}` 
-          })}
+    <div className="rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-950 sm:p-8 lg:col-span-3">
+      <div className="mb-6 flex items-start justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-400">
+            <Globe size={20} />
+          </div>
+          <div>
+            <h3 className="text-lg font-semibold">WordPress Website</h3>
+            <p className="text-sm text-zinc-500">Built with Elementor</p>
+          </div>
         </div>
-        
-        <h4 className="text-xl sm:text-2xl font-bold mb-3 text-gray-900 dark:text-white">{erp.title}</h4>
-        <p className="text-gray-600 dark:text-gray-400 mb-6">{erp.description}</p>
-        
-        <div className="space-y-2 mb-6">
-          {erp.features.map((feature, index) => (
-            <div key={index} className="flex items-center gap-2 text-sm">
-              <div className={`w-1.5 h-1.5 rounded-full ${colors.bg}`}></div>
-              <span className="text-gray-600 dark:text-gray-400">{feature}</span>
-            </div>
-          ))}
+        <div className="text-right">
+          <p className="text-xs text-zinc-500">Starting at</p>
+          <p className="text-2xl font-semibold tracking-tight">₹13,000</p>
         </div>
+      </div>
 
-        <div className="pt-6 border-t border-gray-200 dark:border-slate-800">
-          <div className="grid grid-cols-2 gap-4 mb-6">
+      <div className="space-y-2">
+        {options.map((o) => {
+          const on = selected.includes(o.id);
+          return (
+            <button
+              key={o.id}
+              onClick={() => toggle(o.id)}
+              disabled={o.required}
+              className={`flex w-full items-center gap-3 rounded-xl border p-3.5 text-left transition-all ${
+                on
+                  ? "border-indigo-500/60 bg-indigo-50/60 dark:bg-indigo-500/10"
+                  : "border-zinc-200 hover:border-zinc-300 dark:border-zinc-800 dark:hover:border-zinc-700"
+              } ${o.required ? "cursor-default" : "cursor-pointer"}`}
+            >
+              <span
+                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${
+                  on
+                    ? "bg-indigo-600 text-white"
+                    : "bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400"
+                }`}
+              >
+                {o.icon}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="flex items-center gap-2">
+                  <span className="truncate text-sm font-medium">{o.label}</span>
+                  {o.required && (
+                    <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-[10px] font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
+                      Included
+                    </span>
+                  )}
+                </span>
+                <span className="block truncate text-xs text-zinc-500 dark:text-zinc-400">{o.detail}</span>
+              </span>
+              <span className="shrink-0 text-sm font-semibold tabular-nums">₹{o.price.toLocaleString()}</span>
+              {on ? (
+                <CheckCircle2 size={20} className="shrink-0 text-indigo-600" />
+              ) : (
+                <Circle size={20} className="shrink-0 text-zinc-300 dark:text-zinc-700" />
+              )}
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="mt-6 space-y-3 border-t border-zinc-200 pt-6 dark:border-zinc-800">
+        <div className="flex items-baseline justify-between">
+          <span className="font-medium">Total</span>
+          <span className="text-3xl font-semibold tracking-tight tabular-nums">₹{total.toLocaleString()}</span>
+        </div>
+        <div className="flex justify-between text-sm text-zinc-600 dark:text-zinc-400">
+          <span>Additional pages</span>
+          <span className="font-medium text-zinc-900 dark:text-zinc-100">₹1,000 / page</span>
+        </div>
+        <div className="flex items-center justify-between rounded-xl bg-emerald-50 px-4 py-3 dark:bg-emerald-500/10">
+          <div className="flex items-center gap-2.5">
+            <Wrench size={16} className="text-emerald-600 dark:text-emerald-400" />
             <div>
-              <p className="text-xs uppercase tracking-wider text-gray-500 font-semibold mb-1">Starter</p>
-              <p className={`text-xl sm:text-2xl font-bold ${colors.text}`}>
-                ₹{erp.priceStart}
-                <span className="text-sm font-normal text-gray-500">/mo</span>
-              </p>
-            </div>
-            <div>
-              <p className="text-xs uppercase tracking-wider text-gray-500 font-semibold mb-1">Premium</p>
-              <p className="text-lg sm:text-xl font-semibold text-gray-700 dark:text-gray-300">
-                ₹{erp.pricePremium}
-                <span className="text-sm font-normal text-gray-500">/mo</span>
-              </p>
+              <p className="text-sm font-medium">Hosting AMC</p>
+              <p className="text-xs text-zinc-500 dark:text-zinc-400">Annual maintenance</p>
             </div>
           </div>
+          <span className="text-sm font-semibold text-emerald-700 dark:text-emerald-400">₹3,000 / yr</span>
+        </div>
+      </div>
+
+      <button
+        onClick={() => {
+          const labels = options
+            .filter((o) => selected.includes(o.id))
+            .map((o) => `${o.label} — ₹${o.price.toLocaleString()}`);
+          onContact("wordpress", total, labels);
+        }}
+        className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-zinc-900 text-sm font-medium text-white transition-colors hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
+      >
+        <MessageCircle size={16} />
+        Get started · ₹{total.toLocaleString()}
+      </button>
+    </div>
+  );
+}
+
+function AppDevelopmentPricing({ onContact }: { onContact: (type: string) => void }) {
+  const plans = [
+    {
+      id: "android",
+      icon: <Smartphone size={18} />,
+      title: "Android App",
+      stack: "Flutter + Firebase",
+      points: ["Cross-platform ready", "Backend integration", "Push notifications"],
+      cta: "Build my app",
+    },
+    {
+      id: "nextjs",
+      icon: <Code size={18} />,
+      title: "Next.js WebApp",
+      stack: "Next.js",
+      points: ["Modern React framework", "SEO optimized", "API integration"],
+      cta: "Start project",
+    },
+  ];
+
+  return (
+    <div className="flex flex-col gap-6 lg:col-span-2">
+      {plans.map((p) => (
+        <div
+          key={p.id}
+          className="flex flex-1 flex-col rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-950"
+        >
+          <div className="mb-5 flex items-center justify-between">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
+                {p.icon}
+              </span>
+              <h3 className="font-semibold">{p.title}</h3>
+            </div>
+            <span className="rounded-md bg-zinc-100 px-2 py-1 text-[11px] font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
+              {p.stack}
+            </span>
+          </div>
+
+          <p className="text-3xl font-semibold tracking-tight">
+            ₹2,000 <span className="text-sm font-normal text-zinc-500">/ screen</span>
+          </p>
+          <p className="mt-1 text-xs text-zinc-500">+ functionality charges</p>
+
+          <ul className="my-5 space-y-2 text-sm text-zinc-600 dark:text-zinc-400">
+            {p.points.map((pt) => (
+              <li key={pt} className="flex items-center gap-2.5">
+                <Check size={15} className="shrink-0 text-emerald-600" />
+                {pt}
+              </li>
+            ))}
+          </ul>
 
           <button
-            onClick={() => onContact(erp.title.toLowerCase().replace(' ', '-'))}
-            className={`w-full px-6 py-4 bg-linear-to-r ${colors.button} text-white rounded-xl font-semibold transition-all flex items-center justify-center gap-2 shadow-lg`}
+            onClick={() => onContact(p.id)}
+            className="mt-auto flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-zinc-300 text-sm font-medium transition-colors hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-900"
           >
-            <MessageCircle size={20} />
-            Get {erp.title}
+            <MessageCircle size={15} />
+            {p.cta}
+          </button>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  ERP                                                                */
+/* ------------------------------------------------------------------ */
+
+function ERPSection({ onContact }: { onContact: (type: string) => void }) {
+  return (
+    <section id="erp" className="py-24">
+      <div className={container}>
+        <SectionHeading
+          eyebrow="ERP solutions"
+          title={`Business software from ₹${ERP_PRICE}/month`}
+          text="Ready-to-deploy systems, customised to your workflow. One flat monthly price for either product."
+        />
+        <div className="grid gap-6 md:grid-cols-2">
+          {ERP_SOLUTIONS.map((erp) => (
+            <ERPCard key={erp.title} erp={erp} onContact={onContact} />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function ERPCard({ erp, onContact }: { erp: ERPProject; onContact: (t: string) => void }) {
+  return (
+    <div className="group relative flex flex-col overflow-hidden rounded-3xl border border-zinc-200 bg-white p-8 transition-all hover:border-zinc-300 hover:shadow-xl hover:shadow-zinc-900/5 dark:border-zinc-800 dark:bg-zinc-900/40 dark:hover:border-zinc-700">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-indigo-500/10 blur-3xl transition-transform duration-700 group-hover:scale-150"
+      />
+      <div className="relative flex flex-1 flex-col">
+        <div className="mb-6 flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-400">
+          {erp.icon}
+        </div>
+        <h3 className="text-xl font-semibold tracking-tight">{erp.title}</h3>
+        <p className="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">{erp.description}</p>
+
+        <ul className="my-6 grid gap-2.5 text-sm sm:grid-cols-2">
+          {erp.features.map((f) => (
+            <li key={f} className="flex items-center gap-2.5 text-zinc-700 dark:text-zinc-300">
+              <Check size={15} className="shrink-0 text-emerald-600" />
+              {f}
+            </li>
+          ))}
+        </ul>
+
+        <div className="mt-auto flex items-end justify-between gap-4 border-t border-zinc-200 pt-6 dark:border-zinc-800">
+          <div>
+            <p className="text-xs uppercase tracking-wider text-zinc-500">Flat pricing</p>
+            <p className="text-3xl font-semibold tracking-tight">
+              ₹{erp.price}
+              <span className="text-sm font-normal text-zinc-500"> / month</span>
+            </p>
+          </div>
+          <button
+            onClick={() => onContact(erp.title.toLowerCase().replace(" ", "-"))}
+            className="inline-flex h-11 items-center gap-2 rounded-xl bg-zinc-900 px-5 text-sm font-medium text-white transition-colors hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
+          >
+            <MessageCircle size={15} />
+            Get started
           </button>
         </div>
       </div>
@@ -1232,115 +894,188 @@ function ERPCard({ erp, onContact }: { erp: ERPProject, onContact: (t: string) =
   );
 }
 
-// --- Component: Footer ---
-function Footer({ onContact }: { onContact: (type: string) => void }) {
+/* ------------------------------------------------------------------ */
+/*  Clients (CSS marquee)                                              */
+/* ------------------------------------------------------------------ */
+
+function ClientShowcase({ sites }: { sites: ClientSite[] }) {
+  const doubled = [...sites, ...sites];
+
+  const favicon = (url: string) => {
+    try {
+      return `https://www.google.com/s2/favicons?domain=${new URL(url).hostname}&sz=128`;
+    } catch {
+      return null;
+    }
+  };
+
   return (
-    <footer className="bg-white dark:bg-slate-900 border-t border-gray-200 dark:border-slate-800 py-12">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
+    <section id="clients" className="overflow-hidden border-y border-zinc-200 bg-zinc-50 py-24 dark:border-zinc-900 dark:bg-zinc-900/30">
+      <style>{`
+        @keyframes client-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+        .client-track { animation: client-marquee 55s linear infinite; }
+        .client-track:hover { animation-play-state: paused; }
+        @media (prefers-reduced-motion: reduce) { .client-track { animation: none; } }
+      `}</style>
+
+      <div className={container}>
+        <SectionHeading eyebrow="Clients" title="Trusted by businesses and institutions" />
+      </div>
+
+      <div className="relative">
+        <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-24 bg-gradient-to-r from-zinc-50 to-transparent dark:from-zinc-950 sm:w-40" />
+        <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-24 bg-gradient-to-l from-zinc-50 to-transparent dark:from-zinc-950 sm:w-40" />
+
+        <div className="client-track flex w-max gap-4 py-2">
+          {doubled.map((site, i) => {
+            const icon = favicon(site.url);
+            return (
+              <a
+                key={i}
+                href={site.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex items-center gap-3 rounded-xl border border-zinc-200 bg-white py-3 pl-3 pr-5 transition-colors hover:border-indigo-400 dark:border-zinc-800 dark:bg-zinc-950 dark:hover:border-indigo-500"
+              >
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-zinc-100 dark:bg-zinc-900">
+                  {icon ? (
+                    <img
+                      src={icon}
+                      alt=""
+                      className="h-5 w-5 object-contain"
+                      onError={(e) => {
+                        const img = e.target as HTMLImageElement;
+                        img.style.display = "none";
+                        const fb = document.createElement("span");
+                        fb.className = "text-sm font-bold text-indigo-600";
+                        fb.textContent = site.name.charAt(0).toUpperCase();
+                        img.parentElement?.appendChild(fb);
+                      }}
+                    />
+                  ) : (
+                    <span className="text-sm font-bold text-indigo-600">{site.name.charAt(0).toUpperCase()}</span>
+                  )}
+                </span>
+                <span className="whitespace-nowrap text-sm font-medium text-zinc-700 transition-colors group-hover:text-indigo-600 dark:text-zinc-300 dark:group-hover:text-indigo-400">
+                  {site.name}
+                </span>
+              </a>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  CTA                                                                */
+/* ------------------------------------------------------------------ */
+
+function CTA({ onContact }: { onContact: () => void }) {
+  return (
+    <section className="py-24">
+      <div className={container}>
+        <div className="relative overflow-hidden rounded-3xl bg-zinc-900 px-8 py-16 text-center dark:border dark:border-zinc-800 dark:bg-zinc-900 sm:px-16">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute left-1/2 top-0 h-64 w-[36rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-indigo-500/30 blur-[100px]"
+          />
+          <div className="relative">
+            <h2 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+              Have a project in mind?
+            </h2>
+            <p className="mx-auto mt-4 max-w-xl text-zinc-400">
+              Tell me what you need on WhatsApp. You&apos;ll get a clear scope and quote, usually the same day.
+            </p>
+            <button
+              onClick={onContact}
+              className="mt-8 inline-flex h-12 items-center gap-2 rounded-xl bg-white px-7 text-sm font-medium text-zinc-900 transition-colors hover:bg-zinc-200"
+            >
+              <MessageCircle size={16} />
+              Start a conversation
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  Footer                                                             */
+/* ------------------------------------------------------------------ */
+
+function Footer({ onContact }: { onContact: () => void }) {
+  const socials = [
+    { href: "https://github.com/katmakhan", icon: <Github size={18} />, label: "GitHub" },
+    { href: "https://linkedin.com/in/jibin-victor-john-73a330114", icon: <Linkedin size={18} />, label: "LinkedIn" },
+    { href: "https://twitter.com/jibinvictorjohn", icon: <Twitter size={18} />, label: "Twitter" },
+    { href: "https://instagram.com/hi_functioning_sociopath", icon: <Instagram size={18} />, label: "Instagram" },
+  ];
+
+  return (
+    <footer className="border-t border-zinc-200 dark:border-zinc-900">
+      <div className={`${container} py-14`}>
+        <div className="grid gap-10 md:grid-cols-3">
           <div>
-            <div className="flex items-center gap-3 mb-4">
-              {/* <div className="w-10 h-10 rounded-xl bg-linear-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white font-bold text-xl">
-                JV
-              </div> */}
-              <h3 className="text-xl font-bold text-gray-900 dark:text-white">Dev OptionXi</h3>
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-900 text-sm font-bold text-white dark:bg-white dark:text-zinc-900">
+                Xi
+              </span>
+              <span className="font-semibold tracking-tight">Dev OptionXi</span>
             </div>
-            <p className="text-gray-600 dark:text-gray-400 text-sm leading-relaxed">
-              Crafting digital experiences with modern technology. Full-stack development services for web and mobile.
+            <p className="mt-4 max-w-xs text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+              Full-stack development for web and mobile, crafted with modern technology.
             </p>
           </div>
 
           <div>
-            <h4 className="font-bold mb-4 text-gray-900 dark:text-white">Creator</h4>
-            <div className="space-y-3">
-              <div className="flex items-center gap-3">
-                {/* <div className="w-12 h-12 rounded-full bg-linear-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white font-bold">
-                  JV
-                </div> */}
-                <img
-                    src="/assets/jibin.jpeg"
-                    alt="Jibin"
-                    className="w-12 h-12 rounded-full object-cover"
-                    onError={(e) => {
-                      e.currentTarget.src = ""; // or a fallback URL
-                      e.currentTarget.style.display = "none";
-                    }}
-                  />
-                <div>
-                  <p className="font-semibold text-gray-900 dark:text-white">Jibin Victor John</p>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">Full-Stack Developer</p>
-                </div>
+            <h4 className="mb-4 text-sm font-semibold">Creator</h4>
+            <div className="flex items-center gap-3">
+              <img
+                src="/assets/jibin.jpeg"
+                alt="Jibin"
+                className="h-12 w-12 rounded-full object-cover"
+                onError={(e) => {
+                  e.currentTarget.style.display = "none";
+                }}
+              />
+              <div>
+                <p className="text-sm font-medium">Jibin Victor John</p>
+                <p className="text-sm text-zinc-500 dark:text-zinc-400">Full-Stack Developer</p>
               </div>
             </div>
-            {/* <br/>
-            <div className="space-y-3">
-              <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-full bg-linear-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white font-bold">
-                  NG
-                </div>
-                <div>
-                  <p className="font-semibold text-gray-900 dark:text-white">Nithin George</p>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">UI/UX Designer</p>
-                </div>
-              </div>
-            </div> */}
           </div>
 
           <div>
-            <h4 className="font-bold mb-4 text-gray-900 dark:text-white">Connect</h4>
-            <div className="flex flex-wrap gap-3 mb-4">
-              <a 
-                href="https://github.com/katmakhan" 
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-3 bg-gray-100 dark:bg-slate-800 hover:bg-gray-200 dark:hover:bg-slate-700 rounded-xl transition-all text-gray-700 dark:text-white"
-              >
-                <Github size={20} />
-              </a>
-              <a 
-                href="https://linkedin.com/in/jibin-victor-john-73a330114" 
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-3 bg-gray-100 dark:bg-slate-800 hover:bg-gray-200 dark:hover:bg-slate-700 rounded-xl transition-all text-gray-700 dark:text-white"
-              >
-                <Linkedin size={20} />
-              </a>
-              <a 
-                href="https://twitter.com/jibinvictorjohn" 
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-3 bg-gray-100 dark:bg-slate-800 hover:bg-gray-200 dark:hover:bg-slate-700 rounded-xl transition-all text-gray-700 dark:text-white"
-              >
-                <Twitter size={20} />
-              </a>
-               <a 
-                href="https://instagram.com/hi_functioning_sociopath" 
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-3 bg-gray-100 dark:bg-slate-800 hover:bg-gray-200 dark:hover:bg-slate-700 rounded-xl transition-all text-gray-700 dark:text-white"
-              >
-                <Instagram size={20} />
-              </a>
+            <h4 className="mb-4 text-sm font-semibold">Connect</h4>
+            <div className="flex flex-wrap gap-2">
+              {socials.map((s) => (
+                <a
+                  key={s.label}
+                  href={s.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={s.label}
+                  className="flex h-10 w-10 items-center justify-center rounded-lg border border-zinc-200 text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:border-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-white"
+                >
+                  {s.icon}
+                </a>
+              ))}
               <button
-                onClick={() => onContact('general')}
-                className="p-3 bg-green-600 hover:bg-green-700 text-white rounded-xl transition-all"
+                onClick={onContact}
+                aria-label="WhatsApp"
+                className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-600 text-white transition-colors hover:bg-emerald-700"
               >
-                <MessageCircle size={20} />
+                <MessageCircle size={18} />
               </button>
             </div>
-            <button
-              onClick={() => onContact('general')}
-              className="w-full px-6 py-3 bg-linear-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl font-semibold transition-all shadow-lg shadow-blue-600/30"
-            >
-              Get in Touch
-            </button>
           </div>
         </div>
 
-        <div className="pt-8 border-t border-gray-200 dark:border-slate-800 text-center">
-          <p className="text-gray-600 dark:text-gray-400 text-sm">
-            © {new Date().getFullYear()} Jibin Victor John. All rights reserved. Built with Next.js & Tailwind CSS.
-          </p>
+        <div className="mt-12 border-t border-zinc-200 pt-6 text-center text-sm text-zinc-500 dark:border-zinc-900">
+          © {new Date().getFullYear()} Jibin Victor John. All rights reserved. Built with Next.js & Tailwind CSS.
         </div>
       </div>
     </footer>
