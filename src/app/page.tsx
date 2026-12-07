@@ -397,10 +397,9 @@ export default function Portfolio() {
       `}</style>
 
       <header className="glass sticky top-0 z-40 border-b border-(--line)">
-        <div className={`${wrap} flex h-16 items-center justify-between gap-3`}>
-          <a href="#top" className="flex items-center gap-2.5">
-            <span className="display grid h-8 w-8 place-items-center rounded-lg bg-(--ink) text-sm font-bold text-(--bg)">O</span>
-            <span className="display text-lg font-semibold tracking-tight">Dev OptionXi</span>
+        <div className={`${wrap} flex h-14 items-center justify-between gap-3 sm:h-16`}>
+          <a href="#top" className="display min-w-0 truncate text-base font-semibold tracking-tight sm:text-lg">
+            Dev OptionXi
           </a>
 
           <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
@@ -412,78 +411,142 @@ export default function Portfolio() {
             ))}
           </nav>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <a href="#contact" className={`${solid} hidden md:inline-flex`}>Get a quote</a>
-            <button aria-label="Toggle theme" onClick={() => setDark(!dark)} className={iconBtn}>{dark ? <Sun size={17} /> : <Moon size={17} />}</button>
-            <button aria-label="Menu" aria-expanded={menu} onClick={() => setMenu(!menu)} className={`${iconBtn} md:hidden`}>{menu ? <X size={17} /> : <Menu size={17} />}</button>
+            <button aria-label="Toggle theme" onClick={() => setDark(!dark)} className={iconBtn}>
+              {dark ? <Sun size={17} /> : <Moon size={17} />}
+            </button>
+            <button aria-label="Menu" aria-expanded={menu} aria-controls="mobile-nav"
+              onClick={() => setMenu(!menu)} className={`${iconBtn} md:hidden`}>
+              {menu ? <X size={17} /> : <Menu size={17} />}
+            </button>
           </div>
         </div>
 
         {menu && (
-          <div className="absolute inset-x-0 top-16 border-b border-(--line) bg-(--bg) p-4 shadow-xl md:hidden">
-            <nav aria-label="Mobile" className="flex flex-col">
+          <div id="mobile-nav"
+            className="absolute inset-x-0 top-full max-h-[calc(100dvh-3.5rem)] overflow-y-auto border-b border-(--line) bg-(--bg) px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-2 shadow-xl md:hidden">
+            <nav aria-label="Mobile" className="flex flex-col divide-y divide-(--line)">
               {NAV.map(([id, label]) => (
                 <a key={id} href={`#${id}`} onClick={() => setMenu(false)}
-                  className={`flex min-h-12 items-center justify-between rounded-lg px-3 text-base font-medium ${active === id ? "bg-(--soft)" : ""}`}>
-                  {label}<ChevronRight size={18} className={mute} />
+                  aria-current={active === id ? "true" : undefined}
+                  className={`flex min-h-12 items-center justify-between px-2 text-base font-medium ${active === id ? "text-(--ink)" : mute}`}>
+                  {label}
+                  <ChevronRight size={18} className={mute} />
                 </a>
               ))}
             </nav>
-            <a href="#contact" onClick={() => setMenu(false)} className={`${solid} mt-3 w-full`}>Get a quote</a>
+            <a href="#contact" onClick={() => setMenu(false)} className={`${solid} mt-4 w-full`}>Get a quote</a>
           </div>
         )}
       </header>
 
       <main id="top">
         {/* hero */}
-        <section className={`${wrap} grid items-center gap-14 pb-16 pt-12 sm:pt-16 lg:grid-cols-[1.05fr_1fr] lg:pb-32 lg:pt-24`}>
+        <section className="relative isolate overflow-hidden">
+        {/* background: soft glow + faded grid */}
+        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+          <div className="absolute -top-40 left-1/2 h-[32rem] w-[52rem] -translate-x-1/2 rounded-full bg-(--accent)/15 blur-3xl" />
+          <div className="absolute inset-0 bg-[linear-gradient(to_right,var(--line)_1px,transparent_1px),linear-gradient(to_bottom,var(--line)_1px,transparent_1px)] bg-[size:56px_56px] opacity-40 [mask-image:radial-gradient(ellipse_at_top,black_30%,transparent_72%)]" />
+        </div>
+
+        <div className={`${wrap} grid items-center gap-16 pb-20 pt-12 sm:pt-16 lg:grid-cols-[1.05fr_1fr] lg:pb-36 lg:pt-28`}>
           <div className="rise">
-            <p className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-(--line) bg-(--card) py-1.5 pl-1.5 pr-4 text-sm">
-              <img src="/assets/jibin.jpeg" alt="" className="h-7 w-7 rounded-full object-cover" />
-              Jibin Victor John, full-stack developer
+            <p className="mb-7 inline-flex items-center gap-3 rounded-full border border-(--line) bg-(--card)/70 py-1.5 pl-1.5 pr-4 text-sm backdrop-blur">
+              <img src="/assets/jibin.jpeg" alt="" className="h-7 w-7 rounded-full object-cover ring-2 ring-(--card)" />
+              <span className="font-medium">Jibin Victor John</span>
+              <span className="h-4 w-px bg-(--line)" />
+              <span className="flex items-center gap-1.5 text-(--mute)">
+                <span className="relative flex h-2 w-2">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500/60" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+                </span>
+                Taking projects
+              </span>
             </p>
-            <h1 className="display text-4xl font-semibold leading-[1.03] tracking-tight sm:text-6xl lg:text-7xl">I build the software your business runs on.</h1>
-            <p className={`mt-6 max-w-lg text-lg leading-relaxed ${mute}`}>Websites, online stores, mobile apps and ERP, with prices you can see before we talk.</p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <a href="#pricing" className={solid}>See pricing</a>
+
+            <h1 className="display text-balance text-5xl font-semibold leading-[1.02] tracking-tighter sm:text-6xl lg:text-7xl">
+              I build the software{" "}
+              <span className="bg-gradient-to-r from-(--accent) to-(--accent)/50 bg-clip-text text-transparent">
+                your business runs on.
+              </span>
+            </h1>
+
+            <p className={`mt-6 max-w-lg text-pretty text-lg leading-relaxed ${mute}`}>
+              Websites, online stores, mobile apps and ERP, with prices you can see before we talk.
+            </p>
+
+            <div className="mt-9 flex flex-wrap items-center gap-3">
+              <a href="#pricing" className={`${solid} group inline-flex items-center gap-2`}>
+                See pricing
+                <ChevronRight size={16} className="transition-transform group-hover:translate-x-0.5" />
+              </a>
               <a href="#work" className={ghost}>View work</a>
             </div>
-            <p className="mt-8 max-w-md text-sm leading-relaxed">
-              <b>60K+</b> installs across four Play Store apps, and <b>15+</b> client websites live today.
-            </p>
+
+            <dl className="mt-12 grid max-w-sm grid-cols-2 gap-3">
+              {[
+                ["60K+", "Play Store installs"],
+                ["15+", "Client sites live"],
+              ].map(([n, l]) => (
+                <div key={l} className="rounded-2xl border border-(--line) bg-(--card)/60 p-4 backdrop-blur">
+                  <dt className="display text-3xl font-semibold tracking-tight">{n}</dt>
+                  <dd className={`mt-1 text-sm ${mute}`}>{l}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
 
           <div className="rise rise-2 relative">
-            <a href="https://app.optionxi.com" target="_blank" rel="noopener noreferrer"
-              className={`${card} block overflow-hidden shadow-2xl shadow-black/10 transition-colors hover:border-(--accent)`}>
-              <div className="flex items-center gap-3 border-b border-(--line) px-4 py-3">
+            {/* glow behind mockup */}
+            <div aria-hidden className="absolute -inset-6 -z-10 rounded-[2rem] bg-(--accent)/10 blur-2xl" />
+
+            <a
+              href="https://app.optionxi.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`${card} group block overflow-hidden rounded-2xl shadow-2xl shadow-black/10 ring-1 ring-black/5 transition duration-500 hover:-translate-y-1 hover:border-(--accent) lg:[transform:perspective(1400px)_rotateY(-4deg)] lg:hover:[transform:perspective(1400px)_rotateY(0deg)_translateY(-4px)]`}
+            >
+              <div className="flex items-center gap-3 border-b border-(--line) bg-(--soft)/50 px-4 py-3">
                 <span className="flex gap-1.5" aria-hidden="true">
-                  <i className="h-2.5 w-2.5 rounded-full bg-(--line)" /><i className="h-2.5 w-2.5 rounded-full bg-(--line)" /><i className="h-2.5 w-2.5 rounded-full bg-(--line)" />
+                  <i className="h-2.5 w-2.5 rounded-full bg-red-400/70" />
+                  <i className="h-2.5 w-2.5 rounded-full bg-amber-400/70" />
+                  <i className="h-2.5 w-2.5 rounded-full bg-emerald-400/70" />
                 </span>
-                <span className={`rounded-md bg-(--soft) px-3 py-0.5 text-xs ${mute}`}>app.optionxi.com</span>
+                <span className={`mx-auto rounded-md bg-(--card) px-4 py-0.5 text-xs ${mute}`}>app.optionxi.com</span>
+                <ArrowUpRight size={16} className={`${mute} transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5`} />
               </div>
               <Shot src="/assets/web-app/webapp-optionxi-ss1.png" alt="OptionXi analytics dashboard" className="aspect-video" />
               <div className="flex items-center justify-between p-4 text-sm">
-                <span><b>OptionXi dashboard</b>, Next.js and Python</span><ArrowUpRight size={18} />
+                <span><b>OptionXi dashboard</b> <span className={mute}>· Next.js + Python</span></span>
               </div>
             </a>
 
-            {/* the rate card: the one memorable element */}
-            <div className={`${card} mt-4 p-2 shadow-xl shadow-black/10 lg:absolute lg:-bottom-12 lg:-left-14 lg:mt-0 lg:w-80`}>
-              <p className="px-3 pb-1 pt-2 text-sm font-semibold">Rate card</p>
+            {/* rate card */}
+            <div className={`${card} mt-4 rounded-2xl border-(--line) bg-(--card)/80 p-2 shadow-xl shadow-black/10 backdrop-blur-xl lg:absolute lg:-bottom-14 lg:-left-16 lg:mt-0 lg:w-80`}>
+              <p className="flex items-center justify-between px-3 pb-1 pt-2 text-xs font-semibold uppercase tracking-wider text-(--mute)">
+                Rate card <span className="rounded-full bg-(--soft) px-2 py-0.5 normal-case tracking-normal">from</span>
+              </p>
               <ul>
                 {RATES.map(([label, t, price]) => (
                   <li key={label}>
-                    <button onClick={() => openPlan(t)} className="group flex min-h-12 w-full items-center justify-between gap-3 rounded-xl px-3 text-left text-sm transition-colors hover:bg-(--soft)">
+                    <button
+                      onClick={() => openPlan(t)}
+                      className="group/r flex min-h-12 w-full items-center justify-between gap-3 rounded-xl px-3 text-left text-sm transition-colors hover:bg-(--soft)"
+                    >
                       <span className="font-medium">{label}</span>
-                      <span className="flex items-center gap-1.5 tabular-nums">{price}<ChevronRight size={15} className={`${mute} transition-transform group-hover:translate-x-0.5`} /></span>
+                      <span className="flex items-center gap-1.5 tabular-nums">
+                        {price}
+                        <ChevronRight size={15} className={`${mute} transition-transform group-hover/r:translate-x-0.5`} />
+                      </span>
                     </button>
                   </li>
                 ))}
               </ul>
             </div>
           </div>
-        </section>
+        </div>
+      </section>
 
         {/* work */}
         <Section id="work" tone="soft" title="Work that’s live today" sub="Open any project and try it yourself.">
