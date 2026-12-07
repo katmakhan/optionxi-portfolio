@@ -1,1083 +1,633 @@
 "use client";
 
-import React, { useState, useEffect, ReactNode } from "react";
-import {
-  Moon, Sun, ExternalLink, Smartphone, Globe, Server, Mail, CreditCard,
-  Layout, School, Factory, MessageCircle, Code, Layers, Github, Linkedin,
-  Twitter, Instagram, Download, Zap, PenTool, CheckCircle2, Circle, Wrench,
-  FileText, ArrowUpRight, ArrowRight, Check, Search, Users, Sparkles,
-} from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
+import { Bricolage_Grotesque, Instrument_Sans } from "next/font/google";
+import type { LucideIcon } from "lucide-react";
+import { ArrowUp, ArrowUpRight, Check, ChevronRight, Github, Instagram, Linkedin, Mail, Menu, MessageCircle, Moon, Sun, Twitter, X } from "lucide-react";
 
-/* ------------------------------------------------------------------ */
-/*  Types                                                              */
-/* ------------------------------------------------------------------ */
+const bodyFont = Instrument_Sans({ subsets: ["latin"] });
+const displayFont = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-display" });
 
-type ProjectKind = "wordpress" | "mobile";
+const PHONE = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "919496672190").replace(/\D/g, "");
+const PHONE_LABEL = `+${PHONE.slice(0, 2)} ${PHONE.slice(2, 7)} ${PHONE.slice(7)}`;
+const EMAIL = "support@optionxi.com";
+const inr = (n: number) => "₹" + Math.round(n).toLocaleString("en-IN");
+const wa = (text: string) => `https://wa.me/${PHONE}?text=${encodeURIComponent(text)}`;
+const HELLO = "Hi Jibin, I'd like to discuss a project.";
 
-interface Project {
-  name: string;
-  image: string;
-  weblink: string;
-  category: string;
-  tech: string;
-  kind: ProjectKind;
-  domain?: string;
-  installs?: string;
-}
+/* ---------- data ---------- */
+const NAV = [["work", "Work"], ["stack", "Stack"], ["pricing", "Pricing"], ["clients", "Clients"], ["contact", "Contact"]] as const;
 
-interface FeaturedWebApp {
-  name: string;
-  domain: string;
-  image: string;
-  weblink: string;
-  category: string;
-  tech: string;
-  screenshots: string[];
-}
+const APPS = [
+  ["StockEx", "Stock trading", "50K+", "stockex", "com.btechtraders.btechtraders"],
+  ["Benchmate", "Education", "10K+", "benchmateapp", "com.studentscafe.benchmate"],
+  ["OptionXi", "Options analytics", "4K+", "optionxi", "com.optionxi.app"],
+  ["KCYM App", "Community utility", "4K+", "kcymapp", "com.kcym.kcym"],
+].map(([name, cat, installs, img, id]) => ({
+  name, cat, badge: `${installs} installs`, image: `/assets/flutter-app/${img}.png`,
+  url: `https://play.google.com/store/apps/details?id=${id}`,
+}));
 
-interface ERPProject {
-  title: string;
-  icon: ReactNode;
-  description: string;
-  features: string[];
-  price: string;
-}
+const SITES = [
+  ["Circle Elevators", "Corporate", "circle-elevators", "circleelevators.com"],
+  ["Paalana", "Hospital", "paalana", "paalana.in"],
+  ["Tanva Ayurveda", "Ayurveda", "tanva-ayurveda", "tanvaayurveda.com"],
+  ["Byts Interior", "Interior design", "byts-interiors", "bytsinterior.com"],
+  ["Jimoffset Printers", "Printing press", "jimoffset", "jimoffsetprinters.in"],
+  ["Deluxe Bifolds", "Bi-fold doors", "deluxe-bifolds", "deluxebifolds.co.uk"],
+  ["Skepskew", "Digital marketing", "skepskew", "skepskew.com"],
+  ["Campfinder", "Travel", "campfinder", "campfinder.in"],
+].map(([name, cat, img, domain]) => ({
+  name, cat, badge: domain, image: `/assets/website/${img}.png`, url: `https://${domain}`,
+}));
 
-interface PricingOption {
-  id: string;
-  icon: ReactNode;
-  label: string;
-  detail: string;
-  price: number;
-  required?: boolean;
-}
-
-interface ClientSite {
-  name: string;
-  url: string;
-}
-
-/* ------------------------------------------------------------------ */
-/*  Data                                                               */
-/* ------------------------------------------------------------------ */
-
-const WHATSAPP_NUMBER = "919496672190";
-
-const PROJECTS: Project[] = [
-  // WordPress
-  { kind: "wordpress", name: "Circle Elevators", domain: "circleelavators.com", image: "/assets/website/circle-elevators.png", weblink: "https://circleelevators.com/", category: "Corporate Website", tech: "WordPress + Elementor" },
-  { kind: "wordpress", name: "Paalana", domain: "paalana.in", image: "/assets/website/paalana.png", weblink: "https://paalana.in/", category: "Hospital Website", tech: "WordPress + Elementor" },
-  { kind: "wordpress", name: "Tanva Ayurveda", domain: "tanvaayurveda.com", image: "/assets/website/tanva-ayurveda.png", weblink: "https://tanvaayurveda.com/", category: "Ayurvedic Website", tech: "WordPress + Elementor" },
-  { kind: "wordpress", name: "Byts Interior", domain: "bytsinterior.com", image: "/assets/website/byts-interiors.png", weblink: "https://bytsinterior.com/", category: "Interior Design", tech: "WordPress + Elementor" },
-  { kind: "wordpress", name: "Jimoffset Printers", domain: "jimoffsetprinters.in", image: "/assets/website/jimoffset.png", weblink: "https://jimoffsetprinters.in/", category: "Printing Press", tech: "WordPress + Elementor" },
-  { kind: "wordpress", name: "Deluxe Bifolds", domain: "deluxebifolds.co.uk", image: "/assets/website/deluxe-bifolds.png", weblink: "https://deluxebifolds.co.uk/", category: "Bi-Folds", tech: "WordPress + Elementor" },
-  { kind: "wordpress", name: "Skepskew", domain: "skepskew.com", image: "/assets/website/skepskew.png", weblink: "https://skepskew.com/", category: "Digital Marketing", tech: "WordPress + Elementor" },
-  { kind: "wordpress", name: "Campfinder", domain: "campfinder.in", image: "/assets/website/campfinder.png", weblink: "https://campfinder.in/", category: "Travel", tech: "WordPress + Elementor" },
-  // Mobile
-  { kind: "mobile", name: "StockEx", image: "/assets/flutter-app/stockex.png", installs: "50K+", weblink: "https://play.google.com/store/apps/details?id=com.btechtraders.btechtraders", category: "Stock Trading", tech: "Flutter + Firebase" },
-  { kind: "mobile", name: "OptionXi", image: "/assets/flutter-app/optionxi.png", installs: "4K+", weblink: "https://play.google.com/store/apps/details?id=com.optionxi.app", category: "Options Analytics", tech: "Flutter + Supabase + Python" },
-  { kind: "mobile", name: "Benchmate", image: "/assets/flutter-app/benchmateapp.png", installs: "10K+", weblink: "https://play.google.com/store/apps/details?id=com.studentscafe.benchmate", category: "Education", tech: "Flutter + Firebase" },
-  { kind: "mobile", name: "KCYM App", image: "/assets/flutter-app/kcymapp.png", installs: "4K+", weblink: "https://play.google.com/store/apps/details?id=com.kcym.kcym", category: "Utility", tech: "Flutter + Firebase" },
+const CLIENTS = [
+  ...SITES.map((s) => [s.name, s.badge]),
+  ["Dubai Docs", "dubaidocs.com"], ["Aloe International", "aloeinternational.com"], ["Migstaffing", "migstaffing.com"],
+  ["KCYM Palakkad", "kcymdioceseofpalghat.in"], ["Heerachal", "heeraachal.in"], ["Sinai Renewal Centre", "sinairenewalcentre.org"],
+  ["Sanjo College", "sanjocollegeofnursing.org"], ["Deivadan", "deivadan.org"], ["Home for Aged", "homefortheaged.org"],
 ];
 
-const FEATURED_WEBAPP: FeaturedWebApp = {
-  name: "OptionXi Dashboard",
-  domain: "app.optionxi.com",
-  image: "/assets/optionxi-web.png",
-  weblink: "https://app.optionxi.com",
-  category: "Analytics Platform",
-  tech: "Next.js + Python Backend",
-  screenshots: [
-    "/assets/web-app/webapp-optionxi-ss1.png",
-    "/assets/web-app/webapp-optionxi-ss2.png",
-  ],
-};
-
-const ERP_PRICE = "4,000";
-
-const ERP_SOLUTIONS: ERPProject[] = [
-  {
-    title: "Campus ERP",
-    icon: <School className="h-5 w-5" />,
-    description: "Complete management for schools and colleges, from admissions to fee collection.",
-    features: ["Student Management", "Attendance Tracking", "Fee Collection", "Reports & Analytics"],
-    price: ERP_PRICE,
-  },
-  {
-    title: "Manufacturing ERP",
-    icon: <Factory className="h-5 w-5" />,
-    description: "Inventory, production and supply chain tracking with a real-time dashboard and notifications.",
-    features: ["Inventory Control", "Production Planning", "Supply Chain", "Quality Management"],
-    price: ERP_PRICE,
-  },
+const STACK: [string, [string, string][]][] = [
+  ["Mobile", [["Flutter", "flutter/flutter-original"], ["Dart", "dart/dart-original"], ["Firebase", "firebase/firebase-plain"]]],
+  ["Web", [["Next.js", "nextjs/nextjs-original"], ["React", "react/react-original"], ["TypeScript", "typescript/typescript-original"], ["Tailwind", "tailwindcss/tailwindcss-original"], ["WordPress", "wordpress/wordpress-plain"], ["WooCommerce", "woocommerce/woocommerce-original"]]],
+  ["Backend and ops", [["Python", "python/python-original"], ["FastAPI", "fastapi/fastapi-original"], ["PostgreSQL", "postgresql/postgresql-original"], ["Supabase", "supabase/supabase-original"], ["Docker", "docker/docker-original"], ["Oracle Cloud", "oracle/oracle-original"]]],
 ];
 
-const CLIENT_SITES: ClientSite[] = [
-  { name: "Skepskew", url: "https://skepskew.com" },
-  { name: "Dubai Docs", url: "https://dubaidocs.com/" },
-  { name: "Aloe International", url: "https://aloeinternational.com" },
-  { name: "Circle Elevators", url: "https://circleelevators.com" },
-  { name: "Migstaffing", url: "https://migstaffing.com" },
-  { name: "Paalana Hospital", url: "https://paalana.in" },
-  { name: "Tanva Ayurveda", url: "https://tanvaayurveda.com" },
-  { name: "KCYM Palakkad", url: "https://kcymdioceseofpalghat.in" },
-  { name: "Heerachal", url: "https://heeraachal.in" },
-  { name: "Campfinder", url: "https://campfinder.in" },
-  { name: "Sinai Renewal Centre", url: "https://sinairenewalcentre.org/" },
-  { name: "Sanjo College", url: "https://sanjocollegeofnursing.org/" },
-  { name: "Deivadan", url: "https://deivadan.org/" },
-  { name: "Home for Aged", url: "https://homefortheaged.org/" },
+const WP: [string, number, boolean?][] = [
+  ["Setup and 1st year hosting (domain, SSL, Cloudflare)", 5000, true],
+  ["Web design, 8 pages", 8000, true],
+  ["Blog design", 3000], ["Professional email (Zoho)", 3000], ["SEO and Google Analytics", 5000],
+  ["Payment gateway (Razorpay or Stripe)", 7000], ["Custom theme", 10000],
+];
+const WP_BASE = WP.filter((w) => w[2]).reduce((s, w) => s + w[1], 0);
+
+type Plan = { name: string; price: string; note: string; points: string[]; watch?: string };
+
+const APP_PLANS: Plan[] = [
+  { name: "Android app", price: "₹2,000 / screen", note: "Plus functionality charges", points: ["Flutter and Firebase", "Cross-platform ready", "Backend integration", "Push notifications"] },
+  { name: "Next.js web app", price: "₹2,000 / screen", note: "Plus functionality charges", points: ["Modern React framework", "SEO optimised", "API integration", "Dashboards and admin panels"] },
 ];
 
-const STATS = [
-  { value: "60K+", label: "App installs" },
-  { value: "15+", label: "Client websites" },
-  { value: "4", label: "Apps on Play Store" },
-  { value: "2", label: "ERP products" },
+const STORE: Plan[] = [
+  { name: "Store with WhatsApp and GPay", price: "₹400 / month", note: "No cut from payments. Best for a few orders a day.", points: ["Brand homepage and product pages", "Admin panel for products", "Orders on a separate WhatsApp number", "Automatic replies, payment details and order status"], watch: "You verify every payment by hand. No cart or checkout." },
+  { name: "Store with payment gateway", price: "₹800 / month", note: "Plus 2.36% per payment (Razorpay). Best for steady sales.", points: ["Everything in the GPay store", "Cart, checkout, UPI, cards, netbanking", "Automatic orders, stock and customer records", "Discount codes and sales reports", "Order tracking and updates on WhatsApp"], watch: "Gateway fee on each sale. Monthly fee continues in slow months." },
+  { name: "WordPress online store", price: "₹25,000 once", note: "Typically ₹20–30k. Best for large catalogues.", points: ["WooCommerce with thousands of plugins", "Marketplace, subscriptions, multi-currency", "Blog and SEO tools built in", "Edit pages yourself, easy developer handover"], watch: "Hosting and updates are extra. Gateway fee still applies." },
 ];
 
-const SERVICES = [
-  { icon: <Globe className="h-5 w-5" />, title: "Websites", text: "Fast, SEO-ready WordPress sites built with Elementor." },
-  { icon: <Smartphone className="h-5 w-5" />, title: "Mobile Apps", text: "Flutter apps for Android with Firebase or Supabase backends." },
-  { icon: <Code className="h-5 w-5" />, title: "Web Apps", text: "Next.js dashboards and platforms with Python services." },
-  { icon: <Layers className="h-5 w-5" />, title: "ERP Systems", text: "Campus and manufacturing ERP, ready to roll out." },
+const ERP: Plan[] = [
+  { name: "Campus ERP", price: "₹4,000 / month", note: "For schools and colleges, admissions to fees", points: ["Student management", "Attendance tracking", "Fee collection", "Reports and analytics"] },
+  { name: "Manufacturing ERP", price: "₹4,000 / month", note: "Real-time dashboard and notifications", points: ["Inventory control", "Production planning", "Supply chain", "Quality management"] },
 ];
 
-/* ------------------------------------------------------------------ */
-/*  Shared bits                                                        */
-/* ------------------------------------------------------------------ */
+const WA_SETUPS = [
+  { name: "Evolution API", price: "₹0 per message", text: "Takes orders and sends confirmations and updates. Not for promotions. It is unofficial, so Meta can block the number." },
+  { name: "WhatsApp Business API", price: "Paid to Meta", text: "Official, allows promotions. Marketing ₹0.86, order updates ₹0.115. First 1,000 replies a month free, then ₹0.115. GST and provider fees extra." },
+];
 
-const container = "mx-auto w-full max-w-6xl px-5 sm:px-8";
+const TABS = ["Websites", "Apps", "Online store", "ERP"];
 
-function SectionHeading({ eyebrow, title, text }: { eyebrow: string; title: string; text?: string }) {
+/* rate card shown in the hero: [label, pricing tab, price] */
+const RATES: [string, string, string][] = [
+  ["Website", "Websites", `From ${inr(WP_BASE)}`],
+  ["Mobile app", "Apps", "₹2,000 per screen"],
+  ["Online store", "Online store", "From ₹400 a month"],
+  ["School or factory ERP", "ERP", "₹4,000 a month"],
+];
+
+const STEPS = [
+  ["Tell me what you need", "Pick a plan or describe your idea. The enquiry opens straight in WhatsApp."],
+  ["Get a clear quote", "Scope, price and timeline agreed before any work begins."],
+  ["Build and review", "You see progress as it happens and can steer along the way."],
+  ["Launch and support", "Live on your domain or the Play Store, with help after go-live."],
+];
+
+const SOCIALS: [string, string, LucideIcon][] = [
+  ["GitHub", "https://github.com/katmakhan", Github],
+  ["LinkedIn", "https://linkedin.com/in/jibin-victor-john-73a330114", Linkedin],
+  ["Twitter", "https://twitter.com/jibinvictorjohn", Twitter],
+  ["Instagram", "https://instagram.com/hi_functioning_sociopath", Instagram],
+];
+
+/* ---------- shared ui ---------- */
+const wrap = "mx-auto w-full max-w-6xl px-5 sm:px-8";
+const card = "rounded-2xl border border-[var(--line)] bg-[var(--card)]";
+const btn = "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold transition-colors";
+const solid = `${btn} bg-[var(--accent)] text-[var(--on-accent)] hover:brightness-110`;
+const ghost = `${btn} border border-[var(--line)] bg-[var(--card)] hover:border-[var(--ink)]`;
+const iconBtn = "inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--card)] transition-colors hover:border-[var(--ink)]";
+const mute = "text-[var(--mute)]";
+const chip = (on: boolean) =>
+  `min-h-10 rounded-full px-4 text-sm font-semibold transition-colors ${on ? "bg-[var(--ink)] text-[var(--bg)]" : `${mute} hover:text-[var(--ink)]`}`;
+const field = "min-h-11 w-full rounded-lg border border-[var(--line)] bg-[var(--card)] px-3 py-2.5 text-sm";
+
+function Section({ id, title, sub, tone = "bg", children }: { id: string; title: string; sub: string; tone?: "bg" | "soft" | "dark"; children: ReactNode }) {
+  const bg = tone === "dark" ? "band" : tone === "soft" ? "bg-[var(--soft)]" : "";
   return (
-    <div className="mb-12 max-w-2xl">
-      <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-indigo-600 dark:text-indigo-400">
-        {eyebrow}
-      </p>
-      <h2 className="text-3xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50 sm:text-4xl">
-        {title}
-      </h2>
-      {text && <p className="mt-4 text-base leading-relaxed text-zinc-600 dark:text-zinc-400">{text}</p>}
+    <section id={id} className={`scroll-mt-16 py-16 sm:py-24 ${bg}`}>
+      <div className={wrap}>
+        <h2 className="display max-w-2xl text-3xl font-semibold tracking-tight sm:text-5xl">{title}</h2>
+        <p className={`mb-10 mt-3 max-w-xl ${mute}`}>{sub}</p>
+        {children}
+      </div>
+    </section>
+  );
+}
+
+function Shot({ src, alt, className = "" }: { src: string; alt: string; className?: string }) {
+  return <img src={src} alt={alt} loading="lazy" className={`w-full bg-[var(--soft)] object-cover object-top ${className}`} />;
+}
+
+function Field({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <label className="block">
+      <span className="mb-1.5 block text-sm font-medium">{label}</span>
+      {children}
+    </label>
+  );
+}
+
+function PlanCard({ p, onPick }: { p: Plan; onPick: (v: string) => void }) {
+  return (
+    <div className={`${card} flex flex-col p-6`}>
+      <h3 className="font-semibold">{p.name}</h3>
+      <p className="display mt-3 text-3xl font-semibold tracking-tight">{p.price}</p>
+      <p className={`mt-1 text-sm ${mute}`}>{p.note}</p>
+      <ul className="my-5 space-y-2.5 text-sm">
+        {p.points.map((x) => (
+          <li key={x} className="flex gap-2.5"><Check size={16} className="mt-0.5 shrink-0 text-[var(--accent)]" />{x}</li>
+        ))}
+      </ul>
+      {p.watch && <p className={`mb-5 rounded-lg bg-[var(--soft)] p-3 text-sm ${mute}`}><b className="text-[var(--ink)]">Keep in mind:</b> {p.watch}</p>}
+      <button onClick={() => onPick(`${p.name} (${p.price})`)} className={`${ghost} mt-auto`}>Get a quote</button>
     </div>
   );
 }
 
-const placeholder = (name: string) =>
-  `https://via.placeholder.com/800x500/18181b/ffffff?text=${encodeURIComponent(name)}`;
-
-/* ------------------------------------------------------------------ */
-/*  Page                                                               */
-/* ------------------------------------------------------------------ */
-
-export default function Portfolio() {
-  const [darkMode, setDarkMode] = useState(false);
-
-  // Initial theme: saved choice, else system preference
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem("theme");
-      if (saved) setDarkMode(saved === "dark");
-      else setDarkMode(window.matchMedia("(prefers-color-scheme: dark)").matches);
-    } catch {
-      /* ignore */
-    }
-  }, []);
-
-  useEffect(() => {
-    document.documentElement.classList.toggle("dark", darkMode);
-    try {
-      localStorage.setItem("theme", darkMode ? "dark" : "light");
-    } catch {
-      /* ignore */
-    }
-  }, [darkMode]);
-
-  const handleWhatsAppContact = (type: string, total?: number, selectedItems?: string[]) => {
-    let message = "";
-    switch (type) {
-      case "wordpress":
-        if (total && selectedItems && selectedItems.length > 0) {
-          const itemsList = selectedItems.map((i) => `• ${i}`).join("\n");
-          message = `Hi! I'm interested in the WordPress Web Development package.\n\n*Selected options:*\n${itemsList}\n\n*Total: ₹${total.toLocaleString()}*\n\nI'd like to discuss my requirements.`;
-        } else {
-          message = `Hi! I'm interested in the WordPress Web Development package. I'd like to discuss my requirements.`;
-        }
-        break;
-      case "android":
-        message = `Hi! I'm interested in Android App Development (₹2,000/screen). I have a project in mind.`;
-        break;
-      case "nextjs":
-        message = `Hi! I'm interested in Next.js WebApp Development (₹2,000/screen). Let's discuss my project.`;
-        break;
-      case "campus-erp":
-        message = `Hi! I'm interested in the Campus ERP solution (₹${ERP_PRICE}/month). I'd like to know more about the features.`;
-        break;
-      case "manufacturing-erp":
-        message = `Hi! I'm interested in the Manufacturing ERP solution (₹${ERP_PRICE}/month). Can we discuss implementation details?`;
-        break;
-      case "general":
-        message = `Hi! I came across your portfolio and would like to discuss a project.`;
-        break;
-      default:
-        message = `Hi! I'm interested in your development services.`;
-    }
-    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, "_blank");
-  };
-
-  const scrollTo = (id: string) =>
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
-
+/* ---------- website builder ---------- */
+function WebsiteBuilder({ onPick }: { onPick: (v: string) => void }) {
+  const [on, setOn] = useState<number[]>([0, 1]);
+  const total = on.reduce((s, i) => s + WP[i][1], 0);
   return (
-    <div className="min-h-screen bg-white text-zinc-900 antialiased transition-colors duration-300 dark:bg-zinc-950 dark:text-zinc-100">
-      <Navbar
-        darkMode={darkMode}
-        onToggleTheme={() => setDarkMode((d) => !d)}
-        onContact={() => handleWhatsAppContact("general")}
-        onNavigate={scrollTo}
-      />
-
-      <main>
-        <Hero onNavigate={scrollTo} onContact={() => handleWhatsAppContact("general")} />
-        <Services />
-        <WorkSection />
-        <PricingSection onContact={handleWhatsAppContact} />
-        <ERPSection onContact={handleWhatsAppContact} />
-        <ClientShowcase sites={CLIENT_SITES} />
-        <CTA onContact={() => handleWhatsAppContact("general")} />
-      </main>
-
-      <Footer onContact={() => handleWhatsAppContact("general")} />
-    </div>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/*  Navbar                                                             */
-/* ------------------------------------------------------------------ */
-
-function Navbar({
-  darkMode, onToggleTheme, onContact, onNavigate,
-}: {
-  darkMode: boolean;
-  onToggleTheme: () => void;
-  onContact: () => void;
-  onNavigate: (id: string) => void;
-}) {
-  const links = [
-    { id: "work", label: "Work" },
-    { id: "pricing", label: "Pricing" },
-    { id: "erp", label: "ERP" },
-    { id: "clients", label: "Clients" },
-  ];
-
-  return (
-    <header className="sticky top-0 z-50 border-b border-zinc-200/70 bg-white/75 backdrop-blur-xl dark:border-zinc-800/70 dark:bg-zinc-950/75">
-      <div className={`${container} flex h-16 items-center justify-between`}>
-        <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="flex items-center gap-2.5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-900 text-sm font-bold text-white dark:bg-white dark:text-zinc-900">
-            Xi
-          </span>
-          <span className="text-[15px] font-semibold tracking-tight">Dev OptionXi</span>
+    <div className="grid gap-5 lg:grid-cols-3">
+      <div className={`${card} lg:col-span-2`}>
+        <p className={`border-b border-[var(--line)] px-5 py-4 text-sm ${mute}`}>Tick what you want included. The total updates as you go.</p>
+        <div className="divide-y divide-[var(--line)] px-5">
+          {WP.map(([label, price, locked], i) => (
+            <label key={label} className={`flex items-center gap-3 py-4 text-sm ${locked ? "" : "cursor-pointer"}`}>
+              <input type="checkbox" checked={on.includes(i)} disabled={locked} className="h-4 w-4 shrink-0 accent-[var(--accent)]"
+                onChange={() => setOn((v) => (v.includes(i) ? v.filter((x) => x !== i) : [...v, i]))} />
+              <span className="flex-1 font-medium">{label}</span>
+              {locked && <span className={`hidden rounded-md bg-[var(--soft)] px-2 py-0.5 text-xs sm:inline ${mute}`}>Included</span>}
+              <span className="tabular-nums">{inr(price)}</span>
+            </label>
+          ))}
+        </div>
+      </div>
+      <div className={`${card} h-fit p-6 lg:sticky lg:top-24`}>
+        <p className={`text-sm ${mute}`}>Your WordPress website</p>
+        <p className="display my-2 text-4xl font-semibold tabular-nums">{inr(total)}</p>
+        <p className={`mb-6 text-sm ${mute}`}>Extra pages ₹1,000 each. Hosting maintenance ₹3,000 a year.</p>
+        <button className={`${solid} w-full`}
+          onClick={() => onPick(`WordPress website, ${inr(total)}: ${on.map((i) => WP[i][0]).join("; ")}`)}>
+          Get this quote
         </button>
-
-        <nav className="hidden items-center gap-1 md:flex">
-          {links.map((l) => (
-            <button
-              key={l.id}
-              onClick={() => onNavigate(l.id)}
-              className="rounded-lg px-3.5 py-2 text-sm font-medium text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-white"
-            >
-              {l.label}
-            </button>
-          ))}
-        </nav>
-
-        <div className="flex items-center gap-2">
-          <button
-            onClick={onToggleTheme}
-            aria-label="Toggle theme"
-            className="flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-200 text-zinc-600 transition-colors hover:bg-zinc-100 dark:border-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-900"
-          >
-            {darkMode ? <Sun size={16} /> : <Moon size={16} />}
-          </button>
-          <button
-            onClick={onContact}
-            className="flex h-9 items-center gap-2 rounded-lg bg-zinc-900 px-4 text-sm font-medium text-white transition-colors hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
-          >
-            <MessageCircle size={15} />
-            <span className="hidden sm:inline">Let&apos;s talk</span>
-          </button>
-        </div>
-      </div>
-    </header>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/*  Hero                                                               */
-/* ------------------------------------------------------------------ */
-
-function Hero({ onNavigate, onContact }: { onNavigate: (id: string) => void; onContact: () => void }) {
-  return (
-    <section className="relative overflow-hidden">
-      {/* Background: soft grid + glow */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 opacity-[0.5] dark:opacity-[0.35]"
-        style={{
-          backgroundImage:
-            "linear-gradient(to right, rgb(161 161 170 / 0.18) 1px, transparent 1px), linear-gradient(to bottom, rgb(161 161 170 / 0.18) 1px, transparent 1px)",
-          backgroundSize: "56px 56px",
-          maskImage: "radial-gradient(ellipse 70% 60% at 50% 0%, black 40%, transparent 100%)",
-          WebkitMaskImage: "radial-gradient(ellipse 70% 60% at 50% 0%, black 40%, transparent 100%)",
-        }}
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute left-1/2 top-[-12rem] h-[28rem] w-[44rem] -translate-x-1/2 rounded-full bg-indigo-500/20 blur-[120px] dark:bg-indigo-500/15"
-      />
-
-      <div className={`${container} relative pb-20 pt-20 sm:pb-28 sm:pt-28`}>
-        <div className="mx-auto max-w-3xl text-center">
-          <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-white/70 px-3.5 py-1.5 text-xs font-medium text-zinc-600 backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/70 dark:text-zinc-400">
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
-            </span>
-            Available for new projects
-          </div>
-
-          <h1 className="text-4xl font-semibold leading-[1.08] tracking-tight sm:text-6xl">
-            Websites, apps and ERP systems{" "}
-            <span className="bg-gradient-to-r from-indigo-600 to-violet-500 bg-clip-text text-transparent dark:from-indigo-400 dark:to-violet-400">
-              built to scale.
-            </span>
-          </h1>
-
-          <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-zinc-600 dark:text-zinc-400">
-            Full-stack development with Flutter, Next.js, Python and WordPress. Clear pricing,
-            quick delivery and products already used by tens of thousands of people.
-          </p>
-
-          <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <button
-              onClick={() => onNavigate("work")}
-              className="group inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-zinc-900 px-7 text-sm font-medium text-white transition-colors hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200 sm:w-auto"
-            >
-              View projects
-              <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" />
-            </button>
-            <button
-              onClick={onContact}
-              className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-zinc-300 px-7 text-sm font-medium transition-colors hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-900 sm:w-auto"
-            >
-              <MessageCircle size={16} />
-              Chat on WhatsApp
-            </button>
-          </div>
-        </div>
-
-        {/* Stats */}
-        <dl className="mx-auto mt-20 grid max-w-4xl grid-cols-2 gap-px overflow-hidden rounded-2xl border border-zinc-200 bg-zinc-200 dark:border-zinc-800 dark:bg-zinc-800 sm:grid-cols-4">
-          {STATS.map((s) => (
-            <div key={s.label} className="bg-white px-6 py-6 text-center dark:bg-zinc-950">
-              <dt className="order-2 mt-1 text-xs text-zinc-500 dark:text-zinc-400">{s.label}</dt>
-              <dd className="text-3xl font-semibold tracking-tight">{s.value}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
-    </section>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/*  Services                                                           */
-/* ------------------------------------------------------------------ */
-
-function Services() {
-  return (
-    <section className="border-y border-zinc-200 bg-zinc-50 py-20 dark:border-zinc-900 dark:bg-zinc-900/30">
-      <div className={container}>
-        <SectionHeading
-          eyebrow="What I build"
-          title="One developer, the whole stack"
-          text="From a simple business website to a production trading app, everything is designed, built and deployed end to end."
-        />
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {SERVICES.map((s) => (
-            <div
-              key={s.title}
-              className="rounded-2xl border border-zinc-200 bg-white p-6 transition-all hover:-translate-y-0.5 hover:border-zinc-300 hover:shadow-lg hover:shadow-zinc-900/5 dark:border-zinc-800 dark:bg-zinc-950 dark:hover:border-zinc-700"
-            >
-              <div className="mb-5 flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-400">
-                {s.icon}
-              </div>
-              <h3 className="font-semibold">{s.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">{s.text}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/*  Work                                                               */
-/* ------------------------------------------------------------------ */
-
-function WorkSection() {
-  const [filter, setFilter] = useState<"all" | ProjectKind>("all");
-
-  const tabs: { id: "all" | ProjectKind; label: string }[] = [
-    { id: "all", label: "All" },
-    { id: "wordpress", label: "Websites" },
-    { id: "mobile", label: "Mobile apps" },
-  ];
-
-  const visible = PROJECTS.filter((p) => filter === "all" || p.kind === filter);
-
-  return (
-    <section id="work" className="py-24">
-      <div className={container}>
-        <SectionHeading
-          eyebrow="Selected work"
-          title="Real products with real users"
-          text="A mix of client websites and apps I've shipped, several of them live on the Play Store."
-        />
-
-        <WebAppShowcase webapp={FEATURED_WEBAPP} />
-
-        <div className="mb-8 mt-16 flex flex-wrap items-center gap-2">
-          {tabs.map((t) => (
-            <button
-              key={t.id}
-              onClick={() => setFilter(t.id)}
-              className={`rounded-full px-4 py-2 text-sm font-medium transition-colors ${
-                filter === t.id
-                  ? "bg-zinc-900 text-white dark:bg-white dark:text-zinc-900"
-                  : "border border-zinc-200 text-zinc-600 hover:bg-zinc-100 dark:border-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-900"
-              }`}
-            >
-              {t.label}
-            </button>
-          ))}
-          <span className="ml-auto text-sm text-zinc-500">{visible.length} projects</span>
-        </div>
-
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {visible.map((p) => (
-            <ProjectCard key={p.name} project={p} />
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function ProjectCard({ project }: { project: Project }) {
-  const isMobile = project.kind === "mobile";
-  return (
-    <a
-      href={project.weblink}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="group flex flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white transition-all hover:-translate-y-1 hover:border-zinc-300 hover:shadow-xl hover:shadow-zinc-900/5 dark:border-zinc-800 dark:bg-zinc-900/40 dark:hover:border-zinc-700"
-    >
-      <div className="relative aspect-[16/10] overflow-hidden bg-zinc-100 dark:bg-zinc-900">
-        <img
-          src={project.image}
-          alt={project.name}
-          loading="lazy"
-          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-          onError={(e) => {
-            (e.target as HTMLImageElement).src = placeholder(project.name);
-          }}
-        />
-        {isMobile && project.installs && (
-          <div className="absolute right-3 top-3 flex items-center gap-1.5 rounded-full bg-white/90 px-2.5 py-1 text-xs font-semibold text-zinc-900 shadow-sm backdrop-blur dark:bg-zinc-950/90 dark:text-white">
-            <Download size={12} className="text-emerald-600" />
-            {project.installs}
-          </div>
-        )}
-        <div className="absolute inset-0 flex items-end justify-end bg-gradient-to-t from-black/50 to-transparent p-4 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-zinc-900">
-            <ArrowUpRight size={16} />
-          </span>
-        </div>
-      </div>
-
-      <div className="flex flex-1 flex-col p-5">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <h3 className="truncate font-semibold">{project.name}</h3>
-            <p className="mt-0.5 truncate text-sm text-zinc-500 dark:text-zinc-400">
-              {project.domain ?? "Google Play"}
-            </p>
-          </div>
-          <span className="shrink-0 rounded-md bg-zinc-100 px-2 py-1 text-[11px] font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
-            {project.category}
-          </span>
-        </div>
-        <p className="mt-4 border-t border-zinc-100 pt-3 text-xs text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
-          {project.tech}
-        </p>
-      </div>
-    </a>
-  );
-}
-
-function WebAppShowcase({ webapp }: { webapp: FeaturedWebApp }) {
-  const [current, setCurrent] = useState(0);
-
-  return (
-    <div className="overflow-hidden rounded-3xl border border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900/40">
-      <div className="grid lg:grid-cols-5">
-        <div className="flex flex-col justify-center p-8 sm:p-10 lg:col-span-2">
-          <span className="mb-5 inline-flex w-fit items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300">
-            <Sparkles size={12} /> Featured · {webapp.tech}
-          </span>
-          <h3 className="text-2xl font-semibold tracking-tight sm:text-3xl">{webapp.name}</h3>
-          <p className="mt-1 text-sm text-zinc-500">{webapp.domain}</p>
-          <p className="mt-4 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
-            A full {webapp.category.toLowerCase()} with a Next.js frontend and a Python backend,
-            built for real-time data processing and advanced analytics.
-          </p>
-
-          <ul className="mt-6 space-y-3 text-sm">
-            {[
-              { i: <Zap size={16} />, t: "Real-time data updates" },
-              { i: <Server size={16} />, t: "Python backend integration" },
-              { i: <Users size={16} />, t: "User authentication & management" },
-            ].map((f) => (
-              <li key={f.t} className="flex items-center gap-3 text-zinc-700 dark:text-zinc-300">
-                <span className="text-indigo-600 dark:text-indigo-400">{f.i}</span>
-                {f.t}
-              </li>
-            ))}
-          </ul>
-
-          <a
-            href={webapp.weblink}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-8 inline-flex h-11 w-fit items-center gap-2 rounded-xl bg-zinc-900 px-5 text-sm font-medium text-white transition-colors hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
-          >
-            Open project <ExternalLink size={15} />
-          </a>
-        </div>
-
-        <div className="border-t border-zinc-200 bg-zinc-100 p-5 dark:border-zinc-800 dark:bg-zinc-900 sm:p-8 lg:col-span-3 lg:border-l lg:border-t-0">
-          <div className="overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-xl shadow-zinc-900/10 dark:border-zinc-700 dark:bg-zinc-950">
-            <div className="flex items-center gap-1.5 border-b border-zinc-200 px-3.5 py-2.5 dark:border-zinc-800">
-              <span className="h-2.5 w-2.5 rounded-full bg-zinc-300 dark:bg-zinc-700" />
-              <span className="h-2.5 w-2.5 rounded-full bg-zinc-300 dark:bg-zinc-700" />
-              <span className="h-2.5 w-2.5 rounded-full bg-zinc-300 dark:bg-zinc-700" />
-              <span className="ml-3 truncate rounded-md bg-zinc-100 px-3 py-0.5 text-[11px] text-zinc-500 dark:bg-zinc-900">
-                {webapp.domain}
-              </span>
-            </div>
-            <div className="aspect-video">
-              <img
-                src={webapp.screenshots[current] || webapp.image}
-                alt={`${webapp.name} screenshot ${current + 1}`}
-                className="h-full w-full object-cover"
-                onError={(e) => {
-                  (e.target as HTMLImageElement).src = placeholder(webapp.name);
-                }}
-              />
-            </div>
-          </div>
-
-          {webapp.screenshots.length > 1 && (
-            <div className="mt-5 flex justify-center gap-2">
-              {webapp.screenshots.map((_, i) => (
-                <button
-                  key={i}
-                  onClick={() => setCurrent(i)}
-                  aria-label={`View screenshot ${i + 1}`}
-                  className={`h-1.5 rounded-full transition-all ${
-                    current === i ? "w-8 bg-indigo-600" : "w-3 bg-zinc-300 dark:bg-zinc-700"
-                  }`}
-                />
-              ))}
-            </div>
-          )}
-        </div>
       </div>
     </div>
   );
 }
 
-/* ------------------------------------------------------------------ */
-/*  Pricing                                                            */
-/* ------------------------------------------------------------------ */
-
-function PricingSection({
-  onContact,
-}: {
-  onContact: (type: string, total?: number, selectedItems?: string[]) => void;
-}) {
-  return (
-    <section id="pricing" className="border-y border-zinc-200 bg-zinc-50 py-24 dark:border-zinc-900 dark:bg-zinc-900/30">
-      <div className={container}>
-        <SectionHeading
-          eyebrow="Pricing"
-          title="Simple, transparent pricing"
-          text="Pick exactly what you need. No hidden fees, no surprise add-ons."
-        />
-        <div className="grid gap-6 lg:grid-cols-5">
-          <WordPressPricing onContact={onContact} />
-          <AppDevelopmentPricing onContact={onContact} />
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function WordPressPricing({
-  onContact,
-}: {
-  onContact: (type: string, total?: number, selectedItems?: string[]) => void;
-}) {
-  const [selected, setSelected] = useState<string[]>(["hosting", "pages"]);
-
-  const options: PricingOption[] = [
-    { id: "hosting", icon: <Server size={16} />, label: "Initial Setup + Hosting", detail: "Domain, SSL, Cloudflare, 1st year", price: 5000, required: true },
-    { id: "pages", icon: <Layout size={16} />, label: "Web Design (8 Pages)", detail: "Home, About, Services, etc.", price: 8000, required: true },
-    { id: "blog", icon: <FileText size={16} />, label: "Blog Design", detail: "Custom blog layout", price: 3000 },
-    { id: "email", icon: <Mail size={16} />, label: "Professional Email", detail: "Zoho Workspace (India)", price: 3000 },
-    { id: "seo", icon: <Search size={16} />, label: "SEO and Analytics", detail: "Google Analytics", price: 5000 },
-    { id: "payment", icon: <CreditCard size={16} />, label: "Payment Gateway", detail: "Razorpay or Stripe", price: 7000 },
-    { id: "theme", icon: <PenTool size={16} />, label: "Custom Theme", detail: "Fully customized design", price: 10000 },
+/* ---------- store calculator ---------- */
+function StoreCalculator() {
+  const [sales, setSales] = useState(300000);
+  const gateway = sales * 12 * 0.0236;
+  const rows: [string, number][] = [
+    ["GPay store", 4800],
+    ["Gateway store", 9600 + gateway],
+    ["WordPress, year 1", 25000 + gateway],
+    ["Shopify, for comparison", 1499 * 12 + sales * 12 * 0.02 + gateway],
   ];
-
-  const toggle = (id: string) => {
-    if (options.find((o) => o.id === id)?.required) return;
-    setSelected((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
-  };
-
-  const total = options.filter((o) => selected.includes(o.id)).reduce((s, o) => s + o.price, 0);
-
+  const max = Math.max(...rows.map((r) => r[1]));
+  const min = Math.min(...rows.map((r) => r[1]));
   return (
-    <div className="rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-950 sm:p-8 lg:col-span-3">
-      <div className="mb-6 flex items-start justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-400">
-            <Globe size={20} />
-          </div>
-          <div>
-            <h3 className="text-lg font-semibold">WordPress Website</h3>
-            <p className="text-sm text-zinc-500">Built with Elementor</p>
-          </div>
-        </div>
-        <div className="text-right">
-          <p className="text-xs text-zinc-500">Starting at</p>
-          <p className="text-2xl font-semibold tracking-tight">₹13,000</p>
-        </div>
-      </div>
-
-      <div className="space-y-2">
-        {options.map((o) => {
-          const on = selected.includes(o.id);
-          return (
-            <button
-              key={o.id}
-              onClick={() => toggle(o.id)}
-              disabled={o.required}
-              className={`flex w-full items-center gap-3 rounded-xl border p-3.5 text-left transition-all ${
-                on
-                  ? "border-indigo-500/60 bg-indigo-50/60 dark:bg-indigo-500/10"
-                  : "border-zinc-200 hover:border-zinc-300 dark:border-zinc-800 dark:hover:border-zinc-700"
-              } ${o.required ? "cursor-default" : "cursor-pointer"}`}
-            >
-              <span
-                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${
-                  on
-                    ? "bg-indigo-600 text-white"
-                    : "bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400"
-                }`}
-              >
-                {o.icon}
+    <div className={`${card} mt-5 p-6`}>
+      <h3 className="font-semibold">What would a year cost you?</h3>
+      <label className="mt-4 block text-sm">
+        <span className="flex justify-between">
+          <span className={mute}>Average monthly sales</span>
+          <b className="tabular-nums">{inr(sales)}</b>
+        </span>
+        <input type="range" min={10000} max={1000000} step={10000} value={sales}
+          onChange={(e) => setSales(+e.target.value)} className="mt-3 w-full accent-[var(--accent)]" />
+      </label>
+      <div className="mt-6 space-y-4">
+        {rows.map(([label, cost]) => (
+          <div key={label} className="text-sm">
+            <div className="mb-1.5 flex items-center justify-between gap-3">
+              <span className="flex items-center gap-2">
+                {label}
+                {cost === min && <span className="rounded-md bg-[var(--accent)] px-1.5 py-0.5 text-xs font-semibold text-[var(--on-accent)]">Lowest</span>}
               </span>
-              <span className="min-w-0 flex-1">
-                <span className="flex items-center gap-2">
-                  <span className="truncate text-sm font-medium">{o.label}</span>
-                  {o.required && (
-                    <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-[10px] font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
-                      Included
-                    </span>
-                  )}
-                </span>
-                <span className="block truncate text-xs text-zinc-500 dark:text-zinc-400">{o.detail}</span>
-              </span>
-              <span className="shrink-0 text-sm font-semibold tabular-nums">₹{o.price.toLocaleString()}</span>
-              {on ? (
-                <CheckCircle2 size={20} className="shrink-0 text-indigo-600" />
-              ) : (
-                <Circle size={20} className="shrink-0 text-zinc-300 dark:text-zinc-700" />
-              )}
-            </button>
-          );
-        })}
-      </div>
-
-      <div className="mt-6 space-y-3 border-t border-zinc-200 pt-6 dark:border-zinc-800">
-        <div className="flex items-baseline justify-between">
-          <span className="font-medium">Total</span>
-          <span className="text-3xl font-semibold tracking-tight tabular-nums">₹{total.toLocaleString()}</span>
-        </div>
-        <div className="flex justify-between text-sm text-zinc-600 dark:text-zinc-400">
-          <span>Additional pages</span>
-          <span className="font-medium text-zinc-900 dark:text-zinc-100">₹1,000 / page</span>
-        </div>
-        <div className="flex items-center justify-between rounded-xl bg-emerald-50 px-4 py-3 dark:bg-emerald-500/10">
-          <div className="flex items-center gap-2.5">
-            <Wrench size={16} className="text-emerald-600 dark:text-emerald-400" />
-            <div>
-              <p className="text-sm font-medium">Hosting AMC</p>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">Annual maintenance</p>
+              <b className="tabular-nums">{inr(cost)}</b>
+            </div>
+            <div className="h-2 rounded-full bg-[var(--soft)]">
+              <div className={`h-2 rounded-full transition-all ${cost === min ? "bg-[var(--accent)]" : "bg-[var(--mute)]"}`} style={{ width: `${(cost / max) * 100}%` }} />
             </div>
           </div>
-          <span className="text-sm font-semibold text-emerald-700 dark:text-emerald-400">₹3,000 / yr</span>
-        </div>
+        ))}
       </div>
-
-      <button
-        onClick={() => {
-          const labels = options
-            .filter((o) => selected.includes(o.id))
-            .map((o) => `${o.label} — ₹${o.price.toLocaleString()}`);
-          onContact("wordpress", total, labels);
-        }}
-        className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-zinc-900 text-sm font-medium text-white transition-colors hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
-      >
-        <MessageCircle size={16} />
-        Get started · ₹{total.toLocaleString()}
-      </button>
+      <p className={`mt-6 text-sm ${mute}`}>
+        Includes Razorpay at 2% plus GST. Shopify is taken at ₹1,499 a month (billed yearly) plus its 2% outside-gateway fee.
+        Excludes domain, WordPress hosting, shipping, WhatsApp charges and your time.
+      </p>
+      <p className="mt-3 text-sm font-medium">Not sure? Start with GPay, add checkout when manual orders eat your day, choose WordPress for very large catalogues.</p>
     </div>
   );
 }
 
-function AppDevelopmentPricing({ onContact }: { onContact: (type: string) => void }) {
-  const plans = [
-    {
-      id: "android",
-      icon: <Smartphone size={18} />,
-      title: "Android App",
-      stack: "Flutter + Firebase",
-      points: ["Cross-platform ready", "Backend integration", "Push notifications"],
-      cta: "Build my app",
-    },
-    {
-      id: "nextjs",
-      icon: <Code size={18} />,
-      title: "Next.js WebApp",
-      stack: "Next.js",
-      points: ["Modern React framework", "SEO optimized", "API integration"],
-      cta: "Start project",
-    },
-  ];
-
+/* ---------- footer ---------- */
+function Footer({ onPlan }: { onPlan: (tab: string) => void }) {
+  const dkBtn = `${btn} bg-white text-[#0d1526] hover:bg-white/90`;
+  const dkGhost = `${btn} border border-white/25 hover:border-white/70`;
+  const link = "inline-flex min-h-9 items-center text-sm text-[var(--foot-mute)] transition-colors hover:text-white";
   return (
-    <div className="flex flex-col gap-6 lg:col-span-2">
-      {plans.map((p) => (
-        <div
-          key={p.id}
-          className="flex flex-1 flex-col rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-950"
-        >
-          <div className="mb-5 flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
-                {p.icon}
-              </span>
-              <h3 className="font-semibold">{p.title}</h3>
-            </div>
-            <span className="rounded-md bg-zinc-100 px-2 py-1 text-[11px] font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
-              {p.stack}
-            </span>
-          </div>
-
-          <p className="text-3xl font-semibold tracking-tight">
-            ₹2,000 <span className="text-sm font-normal text-zinc-500">/ screen</span>
-          </p>
-          <p className="mt-1 text-xs text-zinc-500">+ functionality charges</p>
-
-          <ul className="my-5 space-y-2 text-sm text-zinc-600 dark:text-zinc-400">
-            {p.points.map((pt) => (
-              <li key={pt} className="flex items-center gap-2.5">
-                <Check size={15} className="shrink-0 text-emerald-600" />
-                {pt}
-              </li>
-            ))}
-          </ul>
-
-          <button
-            onClick={() => onContact(p.id)}
-            className="mt-auto flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-zinc-300 text-sm font-medium transition-colors hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-900"
-          >
-            <MessageCircle size={15} />
-            {p.cta}
-          </button>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/*  ERP                                                                */
-/* ------------------------------------------------------------------ */
-
-function ERPSection({ onContact }: { onContact: (type: string) => void }) {
-  return (
-    <section id="erp" className="py-24">
-      <div className={container}>
-        <SectionHeading
-          eyebrow="ERP solutions"
-          title={`Business software from ₹${ERP_PRICE}/month`}
-          text="Ready-to-deploy systems, customised to your workflow. One flat monthly price for either product."
-        />
-        <div className="grid gap-6 md:grid-cols-2">
-          {ERP_SOLUTIONS.map((erp) => (
-            <ERPCard key={erp.title} erp={erp} onContact={onContact} />
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function ERPCard({ erp, onContact }: { erp: ERPProject; onContact: (t: string) => void }) {
-  return (
-    <div className="group relative flex flex-col overflow-hidden rounded-3xl border border-zinc-200 bg-white p-8 transition-all hover:border-zinc-300 hover:shadow-xl hover:shadow-zinc-900/5 dark:border-zinc-800 dark:bg-zinc-900/40 dark:hover:border-zinc-700">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-indigo-500/10 blur-3xl transition-transform duration-700 group-hover:scale-150"
-      />
-      <div className="relative flex flex-1 flex-col">
-        <div className="mb-6 flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-400">
-          {erp.icon}
-        </div>
-        <h3 className="text-xl font-semibold tracking-tight">{erp.title}</h3>
-        <p className="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">{erp.description}</p>
-
-        <ul className="my-6 grid gap-2.5 text-sm sm:grid-cols-2">
-          {erp.features.map((f) => (
-            <li key={f} className="flex items-center gap-2.5 text-zinc-700 dark:text-zinc-300">
-              <Check size={15} className="shrink-0 text-emerald-600" />
-              {f}
-            </li>
-          ))}
-        </ul>
-
-        <div className="mt-auto flex items-end justify-between gap-4 border-t border-zinc-200 pt-6 dark:border-zinc-800">
+    <footer className="bg-[var(--foot)] text-[var(--foot-ink)]">
+      <div className={`${wrap} pt-16 sm:pt-20`}>
+        <div className="flex flex-col gap-8 border-b border-white/10 pb-14 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="text-xs uppercase tracking-wider text-zinc-500">Flat pricing</p>
-            <p className="text-3xl font-semibold tracking-tight">
-              ₹{erp.price}
-              <span className="text-sm font-normal text-zinc-500"> / month</span>
-            </p>
+            <h2 className="display max-w-xl text-3xl font-semibold tracking-tight sm:text-5xl">Have a project in mind? Let’s talk.</h2>
+            <p className="mt-4 max-w-md text-[var(--foot-mute)]">Send a message with what you need. You get a clear quote before any work starts.</p>
           </div>
-          <button
-            onClick={() => onContact(erp.title.toLowerCase().replace(" ", "-"))}
-            className="inline-flex h-11 items-center gap-2 rounded-xl bg-zinc-900 px-5 text-sm font-medium text-white transition-colors hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
-          >
-            <MessageCircle size={15} />
-            Get started
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/*  Clients (CSS marquee)                                              */
-/* ------------------------------------------------------------------ */
-
-function ClientShowcase({ sites }: { sites: ClientSite[] }) {
-  const doubled = [...sites, ...sites];
-
-  const favicon = (url: string) => {
-    try {
-      return `https://www.google.com/s2/favicons?domain=${new URL(url).hostname}&sz=128`;
-    } catch {
-      return null;
-    }
-  };
-
-  return (
-    <section id="clients" className="overflow-hidden border-y border-zinc-200 bg-zinc-50 py-24 dark:border-zinc-900 dark:bg-zinc-900/30">
-      <style>{`
-        @keyframes client-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-        .client-track { animation: client-marquee 55s linear infinite; }
-        .client-track:hover { animation-play-state: paused; }
-        @media (prefers-reduced-motion: reduce) { .client-track { animation: none; } }
-      `}</style>
-
-      <div className={container}>
-        <SectionHeading eyebrow="Clients" title="Trusted by businesses and institutions" />
-      </div>
-
-      <div className="relative">
-        <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-24 bg-gradient-to-r from-zinc-50 to-transparent dark:from-zinc-950 sm:w-40" />
-        <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-24 bg-gradient-to-l from-zinc-50 to-transparent dark:from-zinc-950 sm:w-40" />
-
-        <div className="client-track flex w-max gap-4 py-2">
-          {doubled.map((site, i) => {
-            const icon = favicon(site.url);
-            return (
-              <a
-                key={i}
-                href={site.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group flex items-center gap-3 rounded-xl border border-zinc-200 bg-white py-3 pl-3 pr-5 transition-colors hover:border-indigo-400 dark:border-zinc-800 dark:bg-zinc-950 dark:hover:border-indigo-500"
-              >
-                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-zinc-100 dark:bg-zinc-900">
-                  {icon ? (
-                    <img
-                      src={icon}
-                      alt=""
-                      className="h-5 w-5 object-contain"
-                      onError={(e) => {
-                        const img = e.target as HTMLImageElement;
-                        img.style.display = "none";
-                        const fb = document.createElement("span");
-                        fb.className = "text-sm font-bold text-indigo-600";
-                        fb.textContent = site.name.charAt(0).toUpperCase();
-                        img.parentElement?.appendChild(fb);
-                      }}
-                    />
-                  ) : (
-                    <span className="text-sm font-bold text-indigo-600">{site.name.charAt(0).toUpperCase()}</span>
-                  )}
-                </span>
-                <span className="whitespace-nowrap text-sm font-medium text-zinc-700 transition-colors group-hover:text-indigo-600 dark:text-zinc-300 dark:group-hover:text-indigo-400">
-                  {site.name}
-                </span>
-              </a>
-            );
-          })}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/*  CTA                                                                */
-/* ------------------------------------------------------------------ */
-
-function CTA({ onContact }: { onContact: () => void }) {
-  return (
-    <section className="py-24">
-      <div className={container}>
-        <div className="relative overflow-hidden rounded-3xl bg-zinc-900 px-8 py-16 text-center dark:border dark:border-zinc-800 dark:bg-zinc-900 sm:px-16">
-          <div
-            aria-hidden
-            className="pointer-events-none absolute left-1/2 top-0 h-64 w-[36rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-indigo-500/30 blur-[100px]"
-          />
-          <div className="relative">
-            <h2 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">
-              Have a project in mind?
-            </h2>
-            <p className="mx-auto mt-4 max-w-xl text-zinc-400">
-              Tell me what you need on WhatsApp. You&apos;ll get a clear scope and quote, usually the same day.
-            </p>
-            <button
-              onClick={onContact}
-              className="mt-8 inline-flex h-12 items-center gap-2 rounded-xl bg-white px-7 text-sm font-medium text-zinc-900 transition-colors hover:bg-zinc-200"
-            >
-              <MessageCircle size={16} />
-              Start a conversation
-            </button>
+          <div className="flex flex-wrap gap-3">
+            <a href={wa(HELLO)} target="_blank" rel="noopener noreferrer" className={dkBtn}><MessageCircle size={17} />Chat on WhatsApp</a>
+            <a href={`mailto:${EMAIL}?subject=Project%20enquiry`} className={dkGhost}><Mail size={17} />Email me</a>
           </div>
         </div>
-      </div>
-    </section>
-  );
-}
 
-/* ------------------------------------------------------------------ */
-/*  Footer                                                             */
-/* ------------------------------------------------------------------ */
-
-function Footer({ onContact }: { onContact: () => void }) {
-  const socials = [
-    { href: "https://github.com/katmakhan", icon: <Github size={18} />, label: "GitHub" },
-    { href: "https://linkedin.com/in/jibin-victor-john-73a330114", icon: <Linkedin size={18} />, label: "LinkedIn" },
-    { href: "https://twitter.com/jibinvictorjohn", icon: <Twitter size={18} />, label: "Twitter" },
-    { href: "https://instagram.com/hi_functioning_sociopath", icon: <Instagram size={18} />, label: "Instagram" },
-  ];
-
-  return (
-    <footer className="border-t border-zinc-200 dark:border-zinc-900">
-      <div className={`${container} py-14`}>
-        <div className="grid gap-10 md:grid-cols-3">
-          <div>
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-900 text-sm font-bold text-white dark:bg-white dark:text-zinc-900">
-                Xi
-              </span>
-              <span className="font-semibold tracking-tight">Dev OptionXi</span>
-            </div>
-            <p className="mt-4 max-w-xs text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
-              Full-stack development for web and mobile, crafted with modern technology.
-            </p>
-          </div>
-
-          <div>
-            <h4 className="mb-4 text-sm font-semibold">Creator</h4>
+        <div className="grid gap-12 py-14 sm:grid-cols-2 md:grid-cols-12">
+          <div className="md:col-span-5">
             <div className="flex items-center gap-3">
-              <img
-                src="/assets/jibin.jpeg"
-                alt="Jibin"
-                className="h-12 w-12 rounded-full object-cover"
-                onError={(e) => {
-                  e.currentTarget.style.display = "none";
-                }}
-              />
-              <div>
-                <p className="text-sm font-medium">Jibin Victor John</p>
-                <p className="text-sm text-zinc-500 dark:text-zinc-400">Full-Stack Developer</p>
-              </div>
+              <img src="/assets/jibin.jpeg" alt="Jibin Victor John" className="h-12 w-12 rounded-full object-cover" />
+              <p><b className="display block text-lg">Jibin Victor John</b><span className="text-sm text-[var(--foot-mute)]">Full-stack developer</span></p>
             </div>
-          </div>
-
-          <div>
-            <h4 className="mb-4 text-sm font-semibold">Connect</h4>
-            <div className="flex flex-wrap gap-2">
-              {socials.map((s) => (
-                <a
-                  key={s.label}
-                  href={s.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={s.label}
-                  className="flex h-10 w-10 items-center justify-center rounded-lg border border-zinc-200 text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:border-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-white"
-                >
-                  {s.icon}
+            <p className="mt-5 max-w-sm text-sm leading-relaxed text-[var(--foot-mute)]">
+              Websites, online stores, mobile apps and ERP for businesses, hospitals, colleges and community groups.
+            </p>
+            <div className="mt-6 flex gap-2">
+              {SOCIALS.map(([label, href, Icon]) => (
+                <a key={label} href={href} aria-label={label} target="_blank" rel="noopener noreferrer"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/15 transition-colors hover:border-white/60 hover:bg-white/10">
+                  <Icon size={17} />
                 </a>
               ))}
-              <button
-                onClick={onContact}
-                aria-label="WhatsApp"
-                className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-600 text-white transition-colors hover:bg-emerald-700"
-              >
-                <MessageCircle size={18} />
-              </button>
             </div>
+          </div>
+
+          <nav aria-label="Services" className="md:col-span-2">
+            <h3 className="mb-3 text-sm font-semibold">Services</h3>
+            <ul>
+              {TABS.map((t) => (
+                <li key={t}><button onClick={() => onPlan(t)} className={link}>{t === "Apps" ? "Mobile apps" : t}</button></li>
+              ))}
+            </ul>
+          </nav>
+
+          <nav aria-label="Explore" className="md:col-span-2">
+            <h3 className="mb-3 text-sm font-semibold">Explore</h3>
+            <ul>
+              {NAV.map(([id, label]) => (
+                <li key={id}><a href={`#${id}`} className={link}>{label}</a></li>
+              ))}
+            </ul>
+          </nav>
+
+          <div className="md:col-span-3">
+            <h3 className="mb-3 text-sm font-semibold">Contact</h3>
+            <ul className="space-y-1">
+              <li><a href={`mailto:${EMAIL}`} className={link}>{EMAIL}</a></li>
+              <li><a href={wa(HELLO)} target="_blank" rel="noopener noreferrer" className={link}>WhatsApp {PHONE_LABEL}</a></li>
+              <li><a href="https://app.optionxi.com" target="_blank" rel="noopener noreferrer" className={`${link} gap-1`}>app.optionxi.com<ArrowUpRight size={14} /></a></li>
+            </ul>
           </div>
         </div>
 
-        <div className="mt-12 border-t border-zinc-200 pt-6 text-center text-sm text-zinc-500 dark:border-zinc-900">
-          © {new Date().getFullYear()} Jibin Victor John. All rights reserved. Built with Next.js & Tailwind CSS.
+        <div className="flex flex-col gap-4 border-t border-white/10 py-6 pb-24 text-sm text-[var(--foot-mute)] sm:flex-row sm:items-center sm:justify-between sm:pb-6">
+          <p>© {new Date().getFullYear()} Jibin Victor John. All rights reserved.</p>
+          <a href="#top" className="inline-flex min-h-11 items-center gap-2 self-start font-medium text-[var(--foot-ink)] hover:text-white sm:self-auto">
+            Back to top <ArrowUp size={16} />
+          </a>
         </div>
       </div>
     </footer>
+  );
+}
+
+/* ---------- page ---------- */
+export default function Portfolio() {
+  const [dark, setDark] = useState<boolean | null>(null);
+  const [menu, setMenu] = useState(false);
+  const [active, setActive] = useState("");
+  const [work, setWork] = useState<"apps" | "sites">("apps");
+  const [tab, setTab] = useState(TABS[0]);
+  const [need, setNeed] = useState("");
+  const [setup, setSetup] = useState(0);
+  const [form, setForm] = useState({ name: "", business: "", details: "" });
+
+  useEffect(() => {
+    const saved = localStorage.getItem("theme");
+    setDark(saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches);
+  }, []);
+  useEffect(() => {
+    if (dark === null) return;
+    document.documentElement.classList.toggle("dark", dark);
+    localStorage.setItem("theme", dark ? "dark" : "light");
+  }, [dark]);
+
+  // highlight the nav link of the section in view
+  useEffect(() => {
+    const els = NAV.map(([id]) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
+      { rootMargin: "-40% 0px -55% 0px" },
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenu(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  const goTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+  const openPlan = (t: string) => { setTab(t); goTo("pricing"); };
+  const pick = (v: string) => { setNeed(v); goTo("contact"); };
+
+  const isBotStore = STORE.slice(0, 2).some((p) => need.startsWith(p.name));
+  const message = [
+    HELLO,
+    need && `Need: ${need}`,
+    isBotStore && `WhatsApp setup: ${WA_SETUPS[setup].name}`,
+    form.name && `Name: ${form.name}`,
+    form.business && `Business: ${form.business}`,
+    form.details,
+  ].filter(Boolean).join("\n");
+
+  const choices = [
+    ...(need.startsWith("WordPress website") ? [need] : ["WordPress website"]),
+    ...[...APP_PLANS, ...STORE, ...ERP].map((p) => `${p.name} (${p.price})`),
+  ];
+
+  return (
+    <div className={`${bodyFont.className} ${displayFont.variable} min-h-screen bg-[var(--bg)] text-[var(--ink)] antialiased`}>
+      <style>{`
+        :root{--bg:#f7f8fb;--soft:#eceff5;--card:#fff;--ink:#0d1526;--mute:#556178;--line:#dde2ec;--accent:#2447e6;--on-accent:#fff;--foot:#0d1526;--foot-ink:#e9eef8;--foot-mute:#9aa7bf;color-scheme:light}
+        .dark{--bg:#0a0f19;--soft:#0f1624;--card:#131c2d;--ink:#edf1f8;--mute:#97a4b9;--line:#25314a;--accent:#6c8fff;--on-accent:#0a0f19;--foot:#060a12;--foot-ink:#e9eef8;--foot-mute:#8a97ae;color-scheme:dark}
+        .band{--bg:#0d1526;--soft:#131d33;--card:#121c31;--ink:#e9eef8;--mute:#9aa7bf;--line:rgba(255,255,255,.13);--accent:#fff;--on-accent:#0d1526;background:var(--bg);color:var(--ink);color-scheme:dark}
+        .dark .band{--bg:#101a2e;--soft:#16213a;--card:#15203a}
+        html{scroll-behavior:smooth}
+        .display{font-family:var(--font-display),system-ui,sans-serif}
+        .glass{background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+        .rise{animation:rise .7s cubic-bezier(.2,.7,.2,1) both}
+        .rise-2{animation-delay:.12s}
+        @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+        :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+        @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.rise{animation:none}}
+      `}</style>
+
+      <header className="glass sticky top-0 z-40 border-b border-[var(--line)]">
+        <div className={`${wrap} flex h-16 items-center justify-between gap-3`}>
+          <a href="#top" className="flex items-center gap-2.5">
+            <span className="display grid h-8 w-8 place-items-center rounded-lg bg-[var(--ink)] text-sm font-bold text-[var(--bg)]">O</span>
+            <span className="display text-lg font-semibold tracking-tight">Dev OptionXi</span>
+          </a>
+
+          <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
+            {NAV.map(([id, label]) => (
+              <a key={id} href={`#${id}`} aria-current={active === id ? "true" : undefined}
+                className={`rounded-full px-3.5 py-2 text-sm font-medium transition-colors hover:text-[var(--ink)] ${active === id ? "bg-[var(--soft)] text-[var(--ink)]" : mute}`}>
+                {label}
+              </a>
+            ))}
+          </nav>
+
+          <div className="flex items-center gap-2">
+            <a href="#contact" className={`${solid} hidden md:inline-flex`}>Get a quote</a>
+            <button aria-label="Toggle theme" onClick={() => setDark(!dark)} className={iconBtn}>{dark ? <Sun size={17} /> : <Moon size={17} />}</button>
+            <button aria-label="Menu" aria-expanded={menu} onClick={() => setMenu(!menu)} className={`${iconBtn} md:hidden`}>{menu ? <X size={17} /> : <Menu size={17} />}</button>
+          </div>
+        </div>
+
+        {menu && (
+          <div className="absolute inset-x-0 top-16 border-b border-[var(--line)] bg-[var(--bg)] p-4 shadow-xl md:hidden">
+            <nav aria-label="Mobile" className="flex flex-col">
+              {NAV.map(([id, label]) => (
+                <a key={id} href={`#${id}`} onClick={() => setMenu(false)}
+                  className={`flex min-h-12 items-center justify-between rounded-lg px-3 text-base font-medium ${active === id ? "bg-[var(--soft)]" : ""}`}>
+                  {label}<ChevronRight size={18} className={mute} />
+                </a>
+              ))}
+            </nav>
+            <a href="#contact" onClick={() => setMenu(false)} className={`${solid} mt-3 w-full`}>Get a quote</a>
+          </div>
+        )}
+      </header>
+
+      <main id="top">
+        {/* hero */}
+        <section className={`${wrap} grid items-center gap-14 pb-16 pt-12 sm:pt-16 lg:grid-cols-[1.05fr_1fr] lg:pb-32 lg:pt-24`}>
+          <div className="rise">
+            <p className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-[var(--line)] bg-[var(--card)] py-1.5 pl-1.5 pr-4 text-sm">
+              <img src="/assets/jibin.jpeg" alt="" className="h-7 w-7 rounded-full object-cover" />
+              Jibin Victor John, full-stack developer
+            </p>
+            <h1 className="display text-4xl font-semibold leading-[1.03] tracking-tight sm:text-6xl lg:text-7xl">I build the software your business runs on.</h1>
+            <p className={`mt-6 max-w-lg text-lg leading-relaxed ${mute}`}>Websites, online stores, mobile apps and ERP, with prices you can see before we talk.</p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <a href="#pricing" className={solid}>See pricing</a>
+              <a href="#work" className={ghost}>View work</a>
+            </div>
+            <p className="mt-8 max-w-md text-sm leading-relaxed">
+              <b>60K+</b> installs across four Play Store apps, and <b>15+</b> client websites live today.
+            </p>
+          </div>
+
+          <div className="rise rise-2 relative">
+            <a href="https://app.optionxi.com" target="_blank" rel="noopener noreferrer"
+              className={`${card} block overflow-hidden shadow-2xl shadow-black/10 transition-colors hover:border-[var(--accent)]`}>
+              <div className="flex items-center gap-3 border-b border-[var(--line)] px-4 py-3">
+                <span className="flex gap-1.5" aria-hidden="true">
+                  <i className="h-2.5 w-2.5 rounded-full bg-[var(--line)]" /><i className="h-2.5 w-2.5 rounded-full bg-[var(--line)]" /><i className="h-2.5 w-2.5 rounded-full bg-[var(--line)]" />
+                </span>
+                <span className={`rounded-md bg-[var(--soft)] px-3 py-0.5 text-xs ${mute}`}>app.optionxi.com</span>
+              </div>
+              <Shot src="/assets/web-app/webapp-optionxi-ss1.png" alt="OptionXi analytics dashboard" className="aspect-video" />
+              <div className="flex items-center justify-between p-4 text-sm">
+                <span><b>OptionXi dashboard</b>, Next.js and Python</span><ArrowUpRight size={18} />
+              </div>
+            </a>
+
+            {/* the rate card: the one memorable element */}
+            <div className={`${card} mt-4 p-2 shadow-xl shadow-black/10 lg:absolute lg:-bottom-12 lg:-left-14 lg:mt-0 lg:w-80`}>
+              <p className="px-3 pb-1 pt-2 text-sm font-semibold">Rate card</p>
+              <ul>
+                {RATES.map(([label, t, price]) => (
+                  <li key={label}>
+                    <button onClick={() => openPlan(t)} className="group flex min-h-12 w-full items-center justify-between gap-3 rounded-xl px-3 text-left text-sm transition-colors hover:bg-[var(--soft)]">
+                      <span className="font-medium">{label}</span>
+                      <span className="flex items-center gap-1.5 tabular-nums">{price}<ChevronRight size={15} className={`${mute} transition-transform group-hover:translate-x-0.5`} /></span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        {/* work */}
+        <Section id="work" soft title="Work that’s live today" sub="Open any project and try it yourself.">
+          <div className="mb-8 inline-flex gap-1 rounded-full border border-[var(--line)] bg-[var(--card)] p-1">
+            <button className={chip(work === "apps")} aria-pressed={work === "apps"} onClick={() => setWork("apps")}>Mobile apps</button>
+            <button className={chip(work === "sites")} aria-pressed={work === "sites"} onClick={() => setWork("sites")}>Websites</button>
+          </div>
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {(work === "apps" ? APPS : SITES).map((p) => (
+              <a key={p.name} href={p.url} target="_blank" rel="noopener noreferrer"
+                className={`${card} group flex flex-col overflow-hidden transition-colors hover:border-[var(--accent)]`}>
+                <Shot src={p.image} alt={`${p.name} screenshot`} className="aspect-[4/3]" />
+                <div className="flex flex-1 flex-col gap-1 p-4">
+                  <div className="flex items-start justify-between gap-2">
+                    <h3 className="font-semibold">{p.name}</h3>
+                    <ArrowUpRight size={17} className={`${mute} shrink-0 transition-colors group-hover:text-[var(--accent)]`} />
+                  </div>
+                  <p className={`text-sm ${mute}`}>{p.cat}</p>
+                  <p className="mt-2 break-all text-xs font-medium text-[var(--accent)]">{p.badge}</p>
+                </div>
+              </a>
+            ))}
+          </div>
+        </Section>
+
+        {/* stack */}
+        <Section id="stack" title="Tools I work with" sub="One developer from the screen to the server.">
+          <div className="divide-y divide-[var(--line)] border-y border-[var(--line)]">
+            {STACK.map(([group, items]) => (
+              <div key={group} className="grid gap-4 py-6 md:grid-cols-4">
+                <h3 className="font-semibold">{group}</h3>
+                <ul className="flex flex-wrap gap-2.5 md:col-span-3">
+                  {items.map(([name, path]) => (
+                    <li key={name} className={`${card} flex items-center gap-2.5 rounded-xl py-1.5 pl-1.5 pr-4 text-sm font-medium`}>
+                      <span className="rounded-lg bg-white p-1.5">
+                        <img src={`https://cdn.jsdelivr.net/gh/devicons/devicon@2.16.0/icons/${path}.svg`} alt="" className="h-6 w-6" />
+                      </span>
+                      {name}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </Section>
+
+        {/* pricing */}
+        <Section id="pricing" soft title="Pricing" sub="Choose what you need. Your selection carries into the enquiry below.">
+          <div className="-mx-5 mb-8 overflow-x-auto px-5 sm:mx-0 sm:px-0">
+            <div className={`${card} inline-flex gap-1 rounded-full p-1`} role="tablist" aria-label="Service type">
+              {TABS.map((t) => (
+                <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={`${chip(tab === t)} whitespace-nowrap`}>{t}</button>
+              ))}
+            </div>
+          </div>
+          {/* hidden, not unmounted, so selections survive tab switches */}
+          <div hidden={tab !== "Websites"}><WebsiteBuilder onPick={pick} /></div>
+          {tab === "Apps" && <div className="grid gap-5 md:grid-cols-2">{APP_PLANS.map((p) => <PlanCard key={p.name} p={p} onPick={pick} />)}</div>}
+          {tab === "ERP" && <div className="grid gap-5 md:grid-cols-2">{ERP.map((p) => <PlanCard key={p.name} p={p} onPick={pick} />)}</div>}
+          <div hidden={tab !== "Online store"}>
+            <div className="grid gap-5 lg:grid-cols-3">{STORE.map((p) => <PlanCard key={p.name} p={p} onPick={pick} />)}</div>
+            <StoreCalculator />
+          </div>
+        </Section>
+
+        {/* process: a real sequence, so numbered */}
+        <Section id="process" title="How a project runs" sub="Four steps, no surprises.">
+          <ol className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+            {STEPS.map(([title, text], i) => (
+              <li key={title} className="border-t-2 border-[var(--ink)] pt-5">
+                <span className={`text-sm font-semibold tabular-nums ${mute}`}>Step {i + 1}</span>
+                <h3 className="display mt-2 text-xl font-semibold tracking-tight">{title}</h3>
+                <p className={`mt-2 text-sm leading-relaxed ${mute}`}>{text}</p>
+              </li>
+            ))}
+          </ol>
+        </Section>
+
+        {/* clients */}
+        <Section id="clients" soft title="Clients" sub="Businesses, hospitals, colleges and community organisations.">
+          <ul className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+            {CLIENTS.map(([name, domain]) => (
+              <li key={domain}>
+                <a href={`https://${domain}`} target="_blank" rel="noopener noreferrer"
+                  className={`${card} flex h-full min-h-14 items-center gap-3 rounded-xl p-3 text-sm font-medium transition-colors hover:border-[var(--accent)]`}>
+                  <img src={`https://www.google.com/s2/favicons?domain=${domain}&sz=64`} alt="" loading="lazy" className="h-6 w-6 shrink-0 rounded" />
+                  {name}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </Section>
+
+        {/* contact */}
+        <Section id="contact" title="Tell me what you need" sub="Fill what you like. The message opens in WhatsApp, ready to send.">
+          <div className="grid gap-5 lg:grid-cols-2">
+            <div className="space-y-4">
+              <Field label="Service">
+                <select value={need} onChange={(e) => setNeed(e.target.value)} className={field}>
+                  <option value="">Not sure yet, help me choose</option>
+                  {choices.map((c) => <option key={c} value={c}>{c.split(":")[0]}</option>)}
+                </select>
+              </Field>
+              {isBotStore && (
+                <fieldset className="space-y-2">
+                  <legend className="mb-1.5 text-sm font-medium">WhatsApp setup</legend>
+                  {WA_SETUPS.map((w, i) => (
+                    <label key={w.name} className={`${card} flex cursor-pointer gap-3 p-4 text-sm ${setup === i ? "border-[var(--accent)]" : ""}`}>
+                      <input type="radio" name="wa" checked={setup === i} onChange={() => setSetup(i)} className="mt-1 accent-[var(--accent)]" />
+                      <span><b>{w.name}, {w.price}</b><span className={`block ${mute}`}>{w.text}</span></span>
+                    </label>
+                  ))}
+                </fieldset>
+              )}
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field label="Your name">
+                  <input autoComplete="name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className={field} />
+                </Field>
+                <Field label="Your business">
+                  <input autoComplete="organization" value={form.business} onChange={(e) => setForm({ ...form, business: e.target.value })} className={field} />
+                </Field>
+              </div>
+              <Field label="Details">
+                <textarea rows={4} placeholder="Timeline, features, questions" value={form.details}
+                  onChange={(e) => setForm({ ...form, details: e.target.value })} className={field} />
+              </Field>
+            </div>
+
+            <div className={`${card} flex flex-col p-6`}>
+              <p className="font-semibold">Message preview</p>
+              <p className="my-4 flex-1 whitespace-pre-wrap break-words rounded-xl bg-[var(--soft)] p-4 text-sm leading-relaxed">{message}</p>
+              <a href={wa(message)} target="_blank" rel="noopener noreferrer" className={solid}><MessageCircle size={17} />Send on WhatsApp</a>
+              <a href={`mailto:${EMAIL}?subject=Project%20enquiry&body=${encodeURIComponent(message)}`} className={`${ghost} mt-3`}><Mail size={17} />Send by email</a>
+            </div>
+          </div>
+        </Section>
+      </main>
+
+      <Footer onPlan={openPlan} />
+
+      <a href={wa(message)} target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp"
+        className="fixed bottom-4 right-4 z-30 inline-flex items-center gap-2 rounded-full bg-emerald-600 px-5 py-3.5 text-sm font-semibold text-white shadow-lg sm:hidden">
+        <MessageCircle size={20} />Chat
+      </a>
+    </div>
   );
 }
