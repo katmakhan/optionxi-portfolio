@@ -21,7 +21,7 @@ const NAV = [["work", "Work"], ["stack", "Stack"], ["pricing", "Pricing"], ["cli
 const APPS = [
   ["StockEx", "Stock trading", "50K+", "stockex", "com.btechtraders.btechtraders"],
   ["Benchmate", "Education", "10K+", "benchmateapp", "com.studentscafe.benchmate"],
-  ["OptionXi", "Options analytics", "4K+", "optionxi", "com.optionxi.app"],
+  ["OptionXi", "Options analytics", "10K+", "optionxi", "com.optionxi.app"],
   ["KCYM App", "Community utility", "4K+", "kcymapp", "com.kcym.kcym"],
 ].map(([name, cat, installs, img, id]) => ({
   name, cat, badge: `${installs} installs`, image: `/assets/flutter-app/${img}.png`,
@@ -32,10 +32,8 @@ const SITES = [
   ["Circle Elevators", "Corporate", "circle-elevators", "circleelevators.com"],
   ["Paalana", "Hospital", "paalana", "paalana.in"],
   ["Tanva Ayurveda", "Ayurveda", "tanva-ayurveda", "tanvaayurveda.com"],
-  ["Byts Interior", "Interior design", "byts-interiors", "bytsinterior.com"],
   ["Jimoffset Printers", "Printing press", "jimoffset", "jimoffsetprinters.in"],
   ["Deluxe Bifolds", "Bi-fold doors", "deluxe-bifolds", "deluxebifolds.co.uk"],
-  ["Skepskew", "Digital marketing", "skepskew", "skepskew.com"],
   ["Campfinder", "Travel", "campfinder", "campfinder.in"],
 ].map(([name, cat, img, domain]) => ({
   name, cat, badge: domain, image: `/assets/website/${img}.png`, url: `https://${domain}`,
@@ -43,7 +41,7 @@ const SITES = [
 
 const CLIENTS = [
   ...SITES.map((s) => [s.name, s.badge]),
-  ["Dubai Docs", "dubaidocs.com"], ["Aloe International", "aloeinternational.com"], ["Migstaffing", "migstaffing.com"],
+  ["Dubai Docs", "dubaidocs.com"], ["Aloe International", "aloeinternational.com"],
   ["KCYM Palakkad", "kcymdioceseofpalghat.in"], ["Heerachal", "heeraachal.in"], ["Sinai Renewal Centre", "sinairenewalcentre.org"],
   ["Sanjo College", "sanjocollegeofnursing.org"], ["Deivadan", "deivadan.org"], ["Home for Aged", "homefortheaged.org"],
 ];
@@ -327,7 +325,7 @@ export default function Portfolio() {
   const [dark, setDark] = useState<boolean | null>(null);
   const [menu, setMenu] = useState(false);
   const [active, setActive] = useState("");
-  const [work, setWork] = useState<"apps" | "sites">("apps");
+  const [work, setWork] = useState<"apps" | "sites">("sites");
   const [tab, setTab] = useState(TABS[0]);
   const [need, setNeed] = useState("");
   const [setup, setSetup] = useState(0);
@@ -551,8 +549,8 @@ export default function Portfolio() {
         {/* work */}
         <Section id="work" tone="soft" title="Work that’s live today" sub="Open any project and try it yourself.">
           <div className="mb-8 inline-flex gap-1 rounded-full border border-(--line) bg-(--card) p-1">
-            <button className={chip(work === "apps")} aria-pressed={work === "apps"} onClick={() => setWork("apps")}>Mobile apps</button>
             <button className={chip(work === "sites")} aria-pressed={work === "sites"} onClick={() => setWork("sites")}>Websites</button>
+            <button className={chip(work === "apps")} aria-pressed={work === "apps"} onClick={() => setWork("apps")}>Mobile apps</button>
           </div>
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {(work === "apps" ? APPS : SITES).map((p) => (
